@@ -8,6 +8,7 @@
 Login Crecendials.txt
 backend/private_uploads
 backend/uploads/*
+!backend/uploads/neighbourhood-harvest.svg
 !backend/uploads/product-images/
 backend/uploads/product-images/*
 !backend/uploads/product-images/*.jpg

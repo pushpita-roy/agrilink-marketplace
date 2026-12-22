@@ -1,5 +1,6 @@
 .env
 uploads/*
+!uploads/neighbourhood-harvest.svg
 !uploads/product-images/
 uploads/product-images/*
 !uploads/product-images/*.jpg

@@ -23,6 +23,11 @@ if (path.resolve(bundledProductImages) !== path.resolve(persistentProductImages)
     }
   }
 }
+const bundledPlaceholderImage = path.join(defaultUploadDir, "neighbourhood-harvest.svg");
+const persistentPlaceholderImage = path.join(uploadDir, "neighbourhood-harvest.svg");
+if (path.resolve(bundledPlaceholderImage) !== path.resolve(persistentPlaceholderImage) && fs.existsSync(bundledPlaceholderImage) && !fs.existsSync(persistentPlaceholderImage)) {
+  fs.copyFileSync(bundledPlaceholderImage, persistentPlaceholderImage);
+}
 
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");

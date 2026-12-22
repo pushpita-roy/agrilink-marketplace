@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Fresh produce placeholder</title>
+  <defs>
+    <linearGradient id="basket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c7894b" />
+      <stop offset="1" stop-color="#a96634" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="#edf6ee" />
+  <circle cx="320" cy="240" r="164" fill="#dcefe0" />
+  <path d="M212 205c-30-45-20-92 19-111 35 24 45 62 26 109M271 179c-3-54 26-89 72-92 21 43 9 81-34 112M348 189c21-48 61-64 101-43 5 48-22 79-74 88M196 238c-13-41 5-72 41-82 30 26 32 58 7 93M404 216c33-35 68-35 96-7-8 39-36 59-81 51" fill="#378454" />
+  <path d="M216 243h208l-20 112H236z" fill="url(#basket)" />
+  <path d="M232 272h177M238 307h164M244 340h151" fill="none" stroke="#e4b57a" stroke-width="10" stroke-linecap="round" />
+  <circle cx="282" cy="221" r="47" fill="#e75b45" />
+  <circle cx="351" cy="219" r="44" fill="#f2bc4e" />
+  <path d="M282 176c-7-15-1-27 16-35 3 15-2 26-16 35M351 175c-3-15 4-25 21-30 1 15-7 25-21 30" fill="#378454" />
+</svg>

@@ -7,6 +7,7 @@ coverage/
 Login Crecendials.txt
 backend/uploads/*
 !backend/uploads/.gitkeep
+!backend/uploads/neighbourhood-harvest.svg
 !backend/uploads/product-images/
 backend/uploads/product-images/*
 !backend/uploads/product-images/*.jpg
