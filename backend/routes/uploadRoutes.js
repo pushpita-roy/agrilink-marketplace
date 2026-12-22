@@ -28,13 +28,13 @@ const avatarStorage = makeStorage("avatar");
 
 const imageFilter = (req, file, cb) => {
   const allowed = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".webp": "image/webp",
+    ".jpg": ["image/jpeg", "image/jpg", "image/pjpeg"],
+    ".jpeg": ["image/jpeg", "image/jpg", "image/pjpeg"],
+    ".png": ["image/png"],
+    ".webp": ["image/webp"],
   };
   const ext = path.extname(file.originalname).toLowerCase();
-  if (allowed[ext] === file.mimetype) return cb(null, true);
+  if (allowed[ext]?.includes(file.mimetype.toLowerCase())) return cb(null, true);
   const error = new Error("Only JPEG, PNG, and WebP images are allowed.");
   error.status = 400;
   cb(error);
@@ -45,7 +45,7 @@ async function hasValidImageSignature(file) {
   try {
     const header = Buffer.alloc(12);
     const { bytesRead } = await handle.read(header, 0, header.length, 0);
-    if (file.mimetype === "image/jpeg") {
+    if (["image/jpeg", "image/jpg", "image/pjpeg"].includes(file.mimetype.toLowerCase())) {
       return bytesRead >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
     }
     if (file.mimetype === "image/png") {
