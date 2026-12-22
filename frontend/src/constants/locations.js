@@ -1,0 +1,18 @@
+export const DHAKA_AREAS = [
+  { name: "Mirpur-1", lat: 23.7956, lng: 90.3537 },
+  { name: "Mirpur-2", lat: 23.8067, lng: 90.3638 },
+  { name: "Mirpur-10", lat: 23.8071, lng: 90.3686 },
+  { name: "Mirpur-12", lat: 23.8277, lng: 90.3654 },
+  { name: "Dhanmondi", lat: 23.7461, lng: 90.3742 },
+  { name: "Mohammadpur", lat: 23.7658, lng: 90.3584 },
+  { name: "Uttara Sector 3", lat: 23.8681, lng: 90.3984 },
+  { name: "Uttara Sector 7", lat: 23.8719, lng: 90.3995 },
+  { name: "Gulshan-1", lat: 23.7785, lng: 90.4168 },
+  { name: "Gulshan-2", lat: 23.7925, lng: 90.4152 },
+  { name: "Banani", lat: 23.7937, lng: 90.4066 },
+  { name: "Bashundhara R/A", lat: 23.8191, lng: 90.4526 },
+  { name: "Badda", lat: 23.7805, lng: 90.4267 },
+  { name: "Khilgaon", lat: 23.7516, lng: 90.4223 },
+  { name: "Motijheel", lat: 23.733, lng: 90.4172 },
+  { name: "Old Dhaka (Lalbagh)", lat: 23.7189, lng: 90.3882 },
+];

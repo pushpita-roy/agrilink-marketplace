@@ -1,0 +1,7 @@
+.env
+uploads/*
+!uploads/product-images/
+uploads/product-images/*
+!uploads/product-images/*.jpg
+!uploads/product-images/ATTRIBUTION.md
+node_modules/

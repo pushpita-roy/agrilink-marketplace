@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+Login Crecendials.txt
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/product-images/
+backend/uploads/product-images/*
+!backend/uploads/product-images/*.jpg
+!backend/uploads/product-images/ATTRIBUTION.md
+backend/private_uploads/*
+npm-debug.log*
