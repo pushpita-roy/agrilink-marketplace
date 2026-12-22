@@ -25,7 +25,7 @@ const rules = [
   [["sweet potato"], "sweet-potato.jpg"], [["taro root"], "taro-root.jpg"], [["pak choi"], "pak-choi.jpg"], [["napa"], "napa-cabbage.jpg"],
   [["savoy cabbage"], "savoy-cabbage.jpg"], [["yellow zucchini"], "yellow-zucchini.jpg"], [["red capsicum"], "red-capsicum.jpg"], [["green capsicum"], "green-capsicum.jpg"],
   [["yellow cherry tomato"], "yellow-cherry-tomatoes.jpg"], [["cherry tomato"], "cherry-tomatoes.jpg"], [["white eggplant"], "white-eggplant.jpg"],
-  [["beetroot"], "beetroot.jpg"], [["turnip"], "turnip.jpg"], [["swiss chard"], "swiss-chard.jpg"], [["garlic green"], "garlic.jpg"],
+  [["beetroot"], "beetroot.jpg"], [["turnip"], "turnip.jpg"], [["swiss chard"], "swiss-chard.jpg"], [["garlic green"], "garlic-greens.jpg"],
   [["coriander", "dhone pata"], "coriander.jpg"], [["spring onion"], "spring-onion.jpg"], [["dill", "shulfa"], "dill.jpg"], [["chives"], "chives.jpg"],
   [["tomato seedling"], "tomato-seedlings.jpg"], [["green chili seedling"], "green-chili-seedling.jpg"], [["eggplant seedling"], "eggplant-seedling.jpg"],
   [["papaya seedling"], "papaya-seedling.jpg"], [["sweet pepper seedling"], "sweet-pepper-seedling.jpg"], [["marigold seedling"], "marigold-seedling.jpg"],
