@@ -116,6 +116,7 @@ export default function AddEditProduct() {
       if (res.data.success && res.data.imageUrl) {
         setFormData((prev) => ({ ...prev, image_url: res.data.imageUrl }));
         setImagePreview(res.data.imageUrl);
+        setSuccessMsg("Photo uploaded. Save changes to update this listing.");
       } else {
         setError("Image upload failed. Server did not return a valid URL.");
       }
@@ -129,6 +130,7 @@ export default function AddEditProduct() {
   const handleRemoveImage = () => {
     setFormData((prev) => ({ ...prev, image_url: "" }));
     setImagePreview("");
+    setSuccessMsg("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
