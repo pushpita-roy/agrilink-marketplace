@@ -584,13 +584,19 @@ const updateProduct = async (req, res) => {
       productionMethods,
       { "organic_rooftop": "organic" },
     );
-    const minimumPriceValue = minimum_acceptable_price ?? min_negotiable_price;
+    const nextAllowNegotiation = allow_negotiation !== undefined
+      ? Boolean(allow_negotiation)
+      : Boolean(prevProduct.allow_negotiation);
+    const rawMinimumPrice = minimum_acceptable_price ?? min_negotiable_price;
+    const hasMinimumPrice = rawMinimumPrice !== undefined && rawMinimumPrice !== null && String(rawMinimumPrice).trim() !== "";
+    const minimumPriceValue = nextAllowNegotiation && hasMinimumPrice ? Number(rawMinimumPrice) : null;
 
     if (
       !Number.isFinite(newQty) ||
       newQty < Number(prevProduct.quantity_reserved) ||
       !Number.isFinite(newPrice) ||
       newPrice <= 0 ||
+      (minimumPriceValue !== null && (!Number.isFinite(minimumPriceValue) || minimumPriceValue <= 0)) ||
       !allowedCategories.has(normalizedCategory) ||
       !normalizedQuality ||
       !normalizedProduction
@@ -635,10 +641,8 @@ const updateProduct = async (req, res) => {
         max_purchase_qty !== undefined ? (max_purchase_qty ? parseFloat(max_purchase_qty) : null) : prevProduct.max_purchase_qty,
         harvest_availability || prevProduct.harvest_availability,
         formattedBulkPricing,
-        allow_negotiation !== undefined ? (allow_negotiation ? 1 : 0) : prevProduct.allow_negotiation,
-        minimumPriceValue !== undefined
-          ? Number(minimumPriceValue)
-          : prevProduct.minimum_acceptable_price,
+        nextAllowNegotiation ? 1 : 0,
+        minimumPriceValue,
         id,
       ]
     );

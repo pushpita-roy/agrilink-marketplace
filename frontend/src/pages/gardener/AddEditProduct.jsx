@@ -152,6 +152,7 @@ export default function AddEditProduct() {
         min_purchase_qty: formData.min_purchase_qty ? parseFloat(formData.min_purchase_qty) : 1,
         max_purchase_qty: formData.max_purchase_qty ? parseFloat(formData.max_purchase_qty) : null,
         min_negotiable_price: formData.min_negotiable_price ? parseFloat(formData.min_negotiable_price) : null,
+        minimum_acceptable_price: formData.min_negotiable_price ? parseFloat(formData.min_negotiable_price) : null,
         allow_negotiation: formData.allow_negotiation ? 1 : 0,
       };
 
