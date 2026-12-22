@@ -89,6 +89,8 @@ export default function AddEditProduct() {
   const handleImageFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    // Allow selecting the same file again after a failed upload or replacement.
+    e.target.value = "";
 
     const validTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
     if (!validTypes.includes(file.type)) {
@@ -551,6 +553,14 @@ export default function AddEditProduct() {
                 <img src={imagePreview} alt={formData.product_name ? `${formData.product_name} photo preview` : "Produce photo preview"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 <button
                   type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingImage}
+                  style={{ position: "absolute", left: 8, bottom: 8, padding: "6px 9px", border: 0, borderRadius: 7, background: "#fff", color: "#174b35", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                >
+                  {uploadingImage ? "Uploading…" : "Replace photo"}
+                </button>
+                <button
+                  type="button"
                   onClick={handleRemoveImage}
                   style={{
                     position: "absolute",
@@ -596,7 +606,7 @@ export default function AddEditProduct() {
               type="file"
               ref={fileInputRef}
               onChange={handleImageFileChange}
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
               style={{ display: "none" }}
             />
           </div>
