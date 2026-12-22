@@ -12,6 +12,21 @@ const publicUploadPrefix = `${String(configuredPublicUrl).replace(/\/$/, "")}/up
 // Product-specific photos. Existing bundled photos are preferred; missing crops are
 // downloaded from Wikimedia Commons using the candidate file names below.
 const rules = [
+  // Exact catalog variants must be listed before broad crop-name rules below.
+  [["cherry tomato seedling"], "cherry-tomato-seedling.jpg"], [["tomato seedling"], "tomato-seedlings.jpg"],
+  [["green chili seedling"], "green-chili-seedling.jpg"], [["purple eggplant seedling"], "eggplant-seedling.jpg"],
+  [["papaya seedling"], "papaya-seedling.jpg"], [["sweet pepper seedling"], "sweet-pepper-seedling.jpg"], [["marigold seedling"], "marigold-seedling.jpg"],
+  [["guava seedling"], "guava-seedling.jpg"], [["strawberry seedling"], "strawberry-seedling.jpg"], [["lettuce seedling"], "lettuce-seedling.jpg"],
+  [["okra seedling"], "okra-seedling.jpg"], [["yardlong bean seedling"], "bean-seedling.jpg"], [["curry leaf plant"], "curry-leaf-plant.jpg"],
+  [["dwarf lemon tree"], "dwarf-lemon-tree.jpg"], [["butterfly pea"], "butterfly-pea.jpg"], [["drumstick"], "drumstick.jpg"],
+  [["french bean"], "french-beans.jpg"], [["green pea"], "green-peas.jpg"], [["pea shoot"], "pea-shoots.jpg"],
+  [["sunflower microgreen"], "sunflower-microgreens.jpg"], [["fenugreek microgreen"], "fenugreek-microgreens.jpg"], [["mustard microgreen"], "mustard-microgreens.jpg"],
+  [["radish microgreen"], "radish-microgreens.jpg"], [["wheatgrass"], "wheatgrass.jpg"], [["mung bean sprout"], "mung-bean-sprouts.jpg"],
+  [["sweet potato"], "sweet-potato.jpg"], [["taro root"], "taro-root.jpg"], [["pak choi"], "pak-choi.jpg"], [["napa"], "napa-cabbage.jpg"],
+  [["savoy cabbage"], "savoy-cabbage.jpg"], [["yellow zucchini"], "yellow-zucchini.jpg"], [["red capsicum"], "red-capsicum.jpg"], [["green capsicum"], "green-capsicum.jpg"],
+  [["yellow cherry tomato"], "yellow-cherry-tomatoes.jpg"], [["cherry tomato"], "cherry-tomatoes.jpg"], [["white eggplant"], "white-eggplant.jpg"],
+  [["beetroot"], "beetroot.jpg"], [["turnip"], "turnip.jpg"], [["swiss chard"], "swiss-chard.jpg"], [["garlic green"], "garlic.jpg"],
+  [["coriander", "dhone pata"], "coriander.jpg"], [["spring onion"], "spring-onion.jpg"], [["dill", "shulfa"], "dill.jpg"], [["chives"], "chives.jpg"],
   [["tomato seedling"], "tomato-seedlings.jpg"], [["green chili seedling"], "green-chili-seedling.jpg"], [["eggplant seedling"], "eggplant-seedling.jpg"],
   [["papaya seedling"], "papaya-seedling.jpg"], [["sweet pepper seedling"], "sweet-pepper-seedling.jpg"], [["marigold seedling"], "marigold-seedling.jpg"],
   [["bottle gourd", "lau"], "bottle-gourd.jpg"], [["coriander", "dhone pata"], "coriander.jpg"], [["water spinach", "kolmi"], "water-spinach.jpg"],
