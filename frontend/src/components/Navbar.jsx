@@ -10,6 +10,7 @@ import {
   ShoppingCart, AlertCircle, Settings, Activity, CreditCard,
   FileText, ChevronDown, ChevronLeft, ChevronRight, Calendar,
 } from "lucide-react";
+import InstallAppButton from "./InstallAppButton";
 
 /* ─── Colour tokens ─── */
 const C = {
@@ -263,6 +264,7 @@ export default function Navbar() {
             </div>
             {!isAuthenticated && (
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0, marginLeft: "auto" }}>
+                <InstallAppButton />
                 <div style={{ width: "1px", height: "20px", background: C.gray300, margin: "0 4px" }} />
                 <Link to="/login" style={{ ...navLink(location.pathname === "/login", user?.role), color: C.green, border: `1px solid ${C.green}` }}>Login</Link>
                 <Link to="/register" style={{ ...navLink(location.pathname === "/register", user?.role), background: C.green, color: C.white }}>Register</Link>
@@ -276,7 +278,9 @@ export default function Navbar() {
 
             {/* User avatar / profile dropdown */}
             {isAuthenticated && (
-              <div style={{ position: "relative", marginLeft: "8px" }} ref={dropRef}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                <InstallAppButton />
+              <div style={{ position: "relative", marginLeft: "2px" }} ref={dropRef}>
                 <button
                   type="button"
                   aria-haspopup="menu"
@@ -367,6 +371,7 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
+              </div>
             )}
           </nav>
 
@@ -423,6 +428,9 @@ export default function Navbar() {
                 <MobileLink to="/register" label="Register"        icon={<Sprout size={17} />}      />
               </>
             )}
+            <div style={{ margin: "4px 0" }}>
+              <InstallAppButton mobile />
+            </div>
             {isAuthenticated && items.map(item => (
               <MobileLink
                 key={item.to}

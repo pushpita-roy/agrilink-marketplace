@@ -138,6 +138,12 @@ export default function AddEditProduct() {
     setError("");
     setSuccessMsg("");
 
+    if (!isEditMode && !formData.image_url) {
+      setLoading(false);
+      setError("Please upload a real photograph of this product before publishing.");
+      return;
+    }
+
     try {
       const payload = {
         ...formData,
@@ -581,7 +587,7 @@ export default function AddEditProduct() {
                   {uploadingImage ? "Uploading photograph..." : "Click to upload produce photograph"}
                 </p>
                 <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "#9ca3af" }}>
-                  JPEG, PNG, or WebP up to 5MB
+                  A real JPEG, PNG, or WebP photo up to 5MB is required
                 </p>
               </div>
             )}

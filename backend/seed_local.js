@@ -6,6 +6,7 @@ const path = require("node:path");
 const db = require("./config/db");
 const { ensureReverseAuctionTables } = require("./services/reverseAuctionService");
 const { createPickupOtp, decryptPickupOtp } = require("./services/pickupOtpService");
+const { pickImage } = require("./scripts/seed_product_images");
 
 const databaseName = process.env.DB_NAME || "agrilink_db";
 const databaseHost = process.env.DB_HOST || "127.0.0.1";
@@ -1347,7 +1348,8 @@ async function seedLocalData() {
     const productIds = {};
     const productImageUrl = (fileName) => `${publicApiUrl}/uploads/product-images/${encodeURIComponent(fileName)}`;
     for (const product of productDefinitions) {
-      productIds[product.key] = await ensureProduct(connection, product, product.imageFile ? productImageUrl(product.imageFile) : imageUrl);
+      const imageFile = product.imageFile || pickImage(product.name, product.category);
+      productIds[product.key] = await ensureProduct(connection, product, productImageUrl(imageFile));
     }
 
     const reverseAuctionId = await ensureReverseAuctionFixture(connection, ids, productIds, productDefinitions);

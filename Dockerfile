@@ -17,4 +17,4 @@ COPY --from=frontend-build /build/frontend/dist /app/frontend/dist
 
 ENV NODE_ENV=production
 EXPOSE 5000
-CMD ["sh", "-c", "npm run db:init && npm start"]
+CMD ["sh", "-c", "npm run db:init && node scripts/seed_product_images.js && npm start"]

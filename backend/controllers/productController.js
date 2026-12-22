@@ -86,10 +86,10 @@ const createProduct = async (req, res) => {
       minimum_acceptable_price,
     } = req.body;
 
-    if (!product_name || !category || price === undefined || quantity_available === undefined) {
+    if (!product_name || !category || price === undefined || quantity_available === undefined || !String(image_url || "").trim()) {
       return res.status(400).json({
         success: false,
-        message: "Please fill in all required fields (Product name, category, price, quantity).",
+        message: "Please fill in all required fields (Product name, category, price, quantity) and upload a real product photo.",
       });
     }
 

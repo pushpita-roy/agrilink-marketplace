@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /buyer/
+Disallow: /gardener/
+Disallow: /messages
+Disallow: /notifications
+Disallow: /settings
+
+Sitemap: https://agrilink-marketplace-production.up.railway.app/sitemap.xml

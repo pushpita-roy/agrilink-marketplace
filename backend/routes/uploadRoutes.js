@@ -115,8 +115,8 @@ router.post("/avatar", authMiddleware, avatarUpload.single("avatar"), async (req
     }
   }
 
-  const baseUrl = `${req.protocol}://${req.get("host") || "localhost:5000"}`;
-  const imageUrl = `${baseUrl}/uploads/${req.file.filename}?v=${Date.now()}`;
+  const baseUrl = process.env.PUBLIC_API_URL || `${req.protocol}://${req.get("host") || "localhost:5000"}`;
+  const imageUrl = `${baseUrl.replace(/\/$/, "")}/uploads/${req.file.filename}?v=${Date.now()}`;
   const userId = req.user.userId || req.user.user_id || req.user.id;
   const role = req.user.role;
 

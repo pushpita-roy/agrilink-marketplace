@@ -71,6 +71,7 @@ async function ensureNotificationLinkColumns() {
 
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(securityHeaders);
 
 const clientOrigins = (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
@@ -92,6 +93,36 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use("/uploads", express.static(uploadDir));
 app.get("/healthz", (req, res) => res.json({ success: true }));
+app.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    const [products] = await db.query(
+      "SELECT product_id, updated_at, created_at FROM products WHERE deleted_at IS NULL AND availability <> 'paused' ORDER BY product_id",
+    );
+    const baseUrl = (process.env.PUBLIC_API_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+    const urls = [
+      { path: "/", changefreq: "daily", priority: "1.0" },
+      { path: "/explore", changefreq: "daily", priority: "0.9" },
+      { path: "/about", changefreq: "monthly", priority: "0.7" },
+      ...products.map((product) => ({
+        path: `/products/${encodeURIComponent(product.product_id)}`,
+        lastmod: product.updated_at || product.created_at,
+        changefreq: "daily",
+        priority: "0.8",
+      })),
+    ];
+    const xml = urls.map((url) => [
+      "  <url>",
+      `    <loc>${baseUrl}${url.path}</loc>`,
+      url.lastmod ? `    <lastmod>${new Date(url.lastmod).toISOString()}</lastmod>` : "",
+      `    <changefreq>${url.changefreq}</changefreq>`,
+      `    <priority>${url.priority}</priority>`,
+      "  </url>",
+    ].filter(Boolean).join("\n")).join("\n");
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>`);
+  } catch (error) {
+    return next(error);
+  }
+});
 
 app.use("/api/auth", rateLimit({
   windowMs: 15 * 60 * 1000,
