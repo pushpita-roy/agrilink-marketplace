@@ -151,6 +151,9 @@ export default function AddEditProduct() {
     try {
       const payload = {
         ...formData,
+        harvest_date: formData.harvest_date || null,
+        expected_harvest_date: formData.expected_harvest_date || null,
+        best_before_date: formData.best_before_date || null,
         price: parseFloat(formData.price),
         quantity_available: parseFloat(formData.quantity_available),
         min_purchase_qty: formData.min_purchase_qty ? parseFloat(formData.min_purchase_qty) : 1,
