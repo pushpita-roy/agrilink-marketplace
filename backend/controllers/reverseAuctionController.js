@@ -1,9 +1,9 @@
 const db = require("../config/db");
 const { emitToUser } = require("../services/socketService");
+const { comparableProductName } = require("../services/productIdentity");
 
 const userIdOf = (user) => Number(user.userId || user.user_id || user.id);
 const money = (value) => Number(Number(value).toFixed(2));
-const comparableProductName = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
 
 function publishNotification(notification) {
   emitToUser(notification.userId, "notification:new", {

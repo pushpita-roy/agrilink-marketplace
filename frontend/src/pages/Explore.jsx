@@ -5,6 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import { useRealtime } from "../context/RealtimeContext";
 import { DHAKA_AREAS } from "../constants/locations";
 import producePlaceholder from "../assets/produce-placeholder.svg";
+import { comparableProductKey } from "../utils/productIdentity";
 import {
   MapPin,
   RotateCcw,
@@ -18,8 +19,6 @@ import {
 } from "lucide-react";
 
 const CATEGORIES = ["All", "Vegetables", "Fruits", "Herbs", "Others"];
-const comparableProductName = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
-const comparableProductKey = (product) => `${comparableProductName(product?.product_name)}|${String(product?.unit || "").trim().toLowerCase()}`;
 
 function getProductImageUrl(imageUrl) {
   if (typeof imageUrl !== "string" || !imageUrl.trim()) return producePlaceholder;
