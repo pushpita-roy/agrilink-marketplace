@@ -197,7 +197,7 @@ async function chooseWinner(req, res) {
     const [bids] = await connection.query("SELECT b.*, p.product_name, p.unit, p.price, p.gardener_user_id, p.quantity_available, p.quantity_reserved, p.availability FROM reverse_auction_bids b JOIN products p ON p.product_id = b.product_id WHERE b.auction_id = ? ORDER BY b.bid_price ASC, b.created_at ASC", [auctionId]);
     const bid = bids[0];
     if (!bid) throw new Error("No seller bid is available yet.");
-    if (["cancelled", "converted"].includes(auction.status) || auction.converted_negotiation_id) throw new Error("This live price request is already closed.");
+    if (["cancelled", "converted"].includes(auction.status)) throw new Error("This live price request is already closed.");
     if (auction.status === "active" && new Date(auction.ends_at) > new Date()) throw new Error("Wait until the bidding timer ends before selecting the lowest gardener price.");
     const availableQuantity = Number(bid.quantity_available) - Number(bid.quantity_reserved);
     if (bid.availability !== "available" || Number(bid.requested_quantity) > availableQuantity) throw new Error("The selected gardener no longer has enough stock for this bid.");
