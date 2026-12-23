@@ -145,7 +145,7 @@ async function listAuctions(req, res) {
   const id = userIdOf(req.user);
   const filter = req.user.role === "buyer" ? "a.buyer_user_id = ?" : "s.gardener_user_id = ?";
   const [rows] = await db.query(
-    `SELECT DISTINCT a.auction_id, a.buyer_user_id, a.target_price, a.requested_quantity, a.duration_minutes, a.ends_at, a.status, a.winner_bid_id, u.full_name AS buyer_name,
+    `SELECT DISTINCT a.auction_id, a.buyer_user_id, a.target_price, a.requested_quantity, a.duration_minutes, a.starts_at, a.ends_at, a.status, a.winner_bid_id, a.created_at, u.full_name AS buyer_name,
       (SELECT p.product_name FROM reverse_auction_sellers rs2 JOIN products p ON p.product_id = rs2.product_id WHERE rs2.auction_id = a.auction_id LIMIT 1) AS requested_product_name,
       (SELECT p.unit FROM reverse_auction_sellers rs3 JOIN products p ON p.product_id = rs3.product_id WHERE rs3.auction_id = a.auction_id LIMIT 1) AS requested_unit,
       ${req.user.role === "buyer" ? "(SELECT MIN(bid_price) FROM reverse_auction_bids b WHERE b.auction_id = a.auction_id)" : "NULL"} AS lowest_bid,
