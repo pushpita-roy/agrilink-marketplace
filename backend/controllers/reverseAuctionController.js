@@ -46,8 +46,8 @@ async function createAuction(req, res) {
   const target = Number(targetPrice);
   const requestedQuantity = Number(quantity);
   const duration = Number(durationMinutes);
-  if (ids.length < 3 || ids.length > 4 || !Number.isFinite(target) || target <= 0 || !Number.isFinite(requestedQuantity) || requestedQuantity <= 0 || ![15, 30].includes(duration)) {
-    return res.status(400).json({ success: false, message: "Select 3 or 4 gardener listings, a valid maximum price, quantity, and a 15 or 30 minute time limit." });
+  if (ids.length < 2 || !Number.isFinite(target) || target <= 0 || !Number.isFinite(requestedQuantity) || requestedQuantity <= 0 || ![15, 30].includes(duration)) {
+    return res.status(400).json({ success: false, message: "Select at least 2 gardener listings, a valid maximum price, quantity, and a 15 or 30 minute time limit." });
   }
 
   const connection = await db.getConnection();
@@ -63,7 +63,7 @@ async function createAuction(req, res) {
     const comparableGroup = `${comparableProductName(products[0].product_name)}|${products[0].unit}`;
     if (products.some((product) => `${comparableProductName(product.product_name)}|${product.unit}` !== comparableGroup)) throw new Error("Choose listings with the same product name and unit. Different produce cannot compete in one auction.");
     if (products.some((product) => Number(product.gardener_user_id) === buyerId)) throw new Error("You cannot bid on your own listing.");
-    if (new Set(products.map((product) => Number(product.gardener_user_id))).size !== products.length) throw new Error("Choose listings from 3 or 4 different gardeners.");
+    if (new Set(products.map((product) => Number(product.gardener_user_id))).size !== products.length) throw new Error("Choose listings from different gardeners.");
     if (products.some((product) => Number(product.allow_negotiation) !== 1 || product.availability !== "available" || requestedQuantity > Number(product.quantity_available) - Number(product.quantity_reserved))) {
       throw new Error("Every selected listing must support negotiation and have enough available stock.");
     }
@@ -172,9 +172,13 @@ async function placeBid(req, res) {
     if (auction.status !== "active" || new Date(auction.ends_at) <= new Date()) throw new Error("This live price request has ended.");
     if (!Number.isFinite(bidPrice) || bidPrice <= 0) throw new Error("Enter a valid bid amount greater than zero.");
     await connection.query("INSERT INTO reverse_auction_bids (auction_id, product_id, gardener_user_id, bid_price, requested_quantity) VALUES (?, ?, ?, ?, ?)", [auctionId, productId, gardenerId, bidPrice, auction.requested_quantity]);
+    const [sellerCountRows] = await connection.query("SELECT COUNT(*) AS seller_count FROM reverse_auction_sellers WHERE auction_id = ?", [auctionId]);
+    const [bidderCountRows] = await connection.query("SELECT COUNT(DISTINCT gardener_user_id) AS bidder_count FROM reverse_auction_bids WHERE auction_id = ?", [auctionId]);
+    const auctionEnded = Number(bidderCountRows[0]?.bidder_count) >= Number(sellerCountRows[0]?.seller_count);
+    if (auctionEnded) await connection.query("UPDATE reverse_auctions SET ends_at = NOW() WHERE auction_id = ? AND status = 'active'", [auctionId]);
     await connection.commit();
-    await notify(auction.buyer_user_id, "New seller bid received", `A seller submitted a bid for your ${seller.product_name} request.`, { auction_id: auctionId, product_id: productId, bid_price: bidPrice }, { auctionId });
-    return res.status(201).json({ success: true, data: { auction_id: auctionId, product_id: productId, bid_price: bidPrice } });
+    await notify(auction.buyer_user_id, auctionEnded ? "All seller bids received" : "New seller bid received", auctionEnded ? `All invited gardeners submitted prices for your ${seller.product_name} request.` : `A seller submitted a bid for your ${seller.product_name} request.`, { auction_id: auctionId, product_id: productId, bid_price: bidPrice, auction_ended: auctionEnded }, { auctionId });
+    return res.status(201).json({ success: true, data: { auction_id: auctionId, product_id: productId, bid_price: bidPrice, auction_ended: auctionEnded } });
   } catch (error) {
     await connection.rollback();
     return res.status(400).json({ success: false, message: error.message || "Could not place bid." });
@@ -190,23 +194,32 @@ async function chooseWinner(req, res) {
     const [auctions] = await connection.query("SELECT * FROM reverse_auctions WHERE auction_id = ? AND buyer_user_id = ? FOR UPDATE", [auctionId, buyerId]);
     if (!auctions.length) throw new Error("Live price request not found.");
     const auction = auctions[0];
-    const [bids] = await connection.query("SELECT b.*, p.product_name, p.unit, p.price, p.gardener_user_id FROM reverse_auction_bids b JOIN products p ON p.product_id = b.product_id WHERE b.auction_id = ? ORDER BY b.bid_price ASC, b.created_at ASC", [auctionId]);
+    const [bids] = await connection.query("SELECT b.*, p.product_name, p.unit, p.price, p.gardener_user_id, p.quantity_available, p.quantity_reserved, p.availability FROM reverse_auction_bids b JOIN products p ON p.product_id = b.product_id WHERE b.auction_id = ? ORDER BY b.bid_price ASC, b.created_at ASC", [auctionId]);
     const bid = bids[0];
     if (!bid) throw new Error("No seller bid is available yet.");
     if (["cancelled", "converted"].includes(auction.status) || auction.converted_negotiation_id) throw new Error("This live price request is already closed.");
     if (auction.status === "active" && new Date(auction.ends_at) > new Date()) throw new Error("Wait until the bidding timer ends before selecting the lowest gardener price.");
-    await connection.query("UPDATE reverse_auctions SET status = 'won', winner_bid_id = ? WHERE auction_id = ?", [bid.bid_id, auctionId]);
-    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
-    const [negotiation] = await connection.query(
-      `INSERT INTO negotiations (product_id, buyer_user_id, gardener_user_id, requested_quantity, original_unit_price, current_offered_price, accepted_unit_price, last_action_by, status, counter_rounds_used, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'gardener', 'accepted', 0, ?)`,
-      [bid.product_id, buyerId, bid.gardener_user_id, bid.requested_quantity, bid.price, bid.bid_price, bid.bid_price, expiresAt],
+    const availableQuantity = Number(bid.quantity_available) - Number(bid.quantity_reserved);
+    if (bid.availability !== "available" || Number(bid.requested_quantity) > availableQuantity) throw new Error("The selected gardener no longer has enough stock for this bid.");
+    const [cartRows] = await connection.query("SELECT cart_id FROM carts WHERE buyer_user_id = ? FOR UPDATE", [buyerId]);
+    let cartId = cartRows[0]?.cart_id;
+    if (!cartId) {
+      const [cartResult] = await connection.query("INSERT INTO carts (buyer_user_id) VALUES (?)", [buyerId]);
+      cartId = cartResult.insertId;
+    }
+    const [cartItems] = await connection.query("SELECT quantity FROM cart_items WHERE cart_id = ? AND product_id = ? FOR UPDATE", [cartId, bid.product_id]);
+    const existingQuantity = cartItems.length ? Number(cartItems[0].quantity) : 0;
+    if (existingQuantity + Number(bid.requested_quantity) > availableQuantity) throw new Error("Adding this bid would exceed the available stock.");
+    await connection.query(
+      `INSERT INTO cart_items (cart_id, product_id, quantity, unit_price)
+       VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE quantity = quantity + ?, unit_price = ?`,
+      [cartId, bid.product_id, bid.requested_quantity, bid.bid_price, bid.requested_quantity, bid.bid_price],
     );
-    await connection.query("UPDATE reverse_auctions SET converted_negotiation_id = ? WHERE auction_id = ?", [negotiation.insertId, auctionId]);
-    await connection.query("INSERT INTO negotiation_messages (negotiation_id, sender_user_id, offered_unit_price, requested_quantity, message_text, action_type) VALUES (?, ?, ?, ?, ?, 'accepted')", [negotiation.insertId, bid.gardener_user_id, bid.bid_price, bid.requested_quantity, "Winning reverse-auction bid accepted."]);
+    await connection.query("UPDATE reverse_auctions SET status = 'converted', winner_bid_id = ? WHERE auction_id = ?", [bid.bid_id, auctionId]);
     await connection.commit();
-    await notify(bid.gardener_user_id, "You won the live price request", `Your BDT ${money(bid.bid_price)} bid for ${bid.product_name} was selected.`, { auction_id: auctionId, negotiation_id: negotiation.insertId }, { auctionId, negotiationId: negotiation.insertId });
-    return res.json({ success: true, negotiation_id: negotiation.insertId, data: { auction_id: auctionId, bid } });
+    await notify(bid.gardener_user_id, "Your bid was selected", `Your BDT ${money(bid.bid_price)} bid for ${bid.product_name} was selected and added to the buyer's cart.`, { auction_id: auctionId, cart_id: cartId }, { auctionId });
+    return res.json({ success: true, message: "The lowest bid was added to your cart.", data: { auction_id: auctionId, cart_id: cartId, bid } });
   } catch (error) {
     await connection.rollback();
     return res.status(400).json({ success: false, message: error.message || "Could not select a winner." });

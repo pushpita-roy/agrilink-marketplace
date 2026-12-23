@@ -168,7 +168,8 @@ exports.checkout = async (req, res) => {
          ci.product_id,
          ci.quantity,
          p.product_name,
-         p.price,
+         ci.unit_price,
+         COALESCE(ci.unit_price, p.price) AS price,
          p.quantity_available,
          p.quantity_reserved,
          p.gardener_user_id,
@@ -251,7 +252,7 @@ exports.checkout = async (req, res) => {
       let gardenerSubtotal = 0;
       for (const it of gardenerItems) {
         let unitPrice = parseFloat(it.price);
-        if (it.bulk_pricing) {
+        if (it.unit_price == null && it.bulk_pricing) {
           try {
             const tiers = typeof it.bulk_pricing === "string" ? JSON.parse(it.bulk_pricing) : it.bulk_pricing;
             if (Array.isArray(tiers)) {
@@ -1047,7 +1048,8 @@ exports.getCart = async (req, res) => {
         ci.product_id,
         ci.quantity,
         p.product_name,
-        p.price,
+        ci.unit_price,
+        COALESCE(ci.unit_price, p.price) AS price,
         p.unit,
         GREATEST(0, p.quantity_available - p.quantity_reserved) AS quantity_available,
         p.availability,

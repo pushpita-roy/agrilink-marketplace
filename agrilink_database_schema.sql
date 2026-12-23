@@ -195,6 +195,7 @@ CREATE TABLE IF NOT EXISTS cart_items (
     cart_id INT UNSIGNED NOT NULL,
     product_id INT UNSIGNED NOT NULL,
     quantity DECIMAL(8,2) NOT NULL,
+    unit_price DECIMAL(10,2) NULL,
     added_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (cart_item_id),
     UNIQUE KEY uq_cart_product (cart_id, product_id),

@@ -228,11 +228,7 @@ export default function Explore() {
     event.stopPropagation();
     if (auctionSelection.some((item) => item.product_id === product.product_id)) {
       setAuctionSelection(auctionSelection.filter((item) => item.product_id !== product.product_id));
-      setAuctionSelectionHint(auctionSelection.length - 1 < 3 ? "Select 3 or 4 gardeners offering the same product." : "");
-      return;
-    }
-    if (auctionSelection.length >= 4) {
-      setAuctionSelectionHint("You can compare up to four gardeners at once.");
+      setAuctionSelectionHint(auctionSelection.length - 1 < 2 ? "Select at least 2 gardeners offering the same product." : "");
       return;
     }
     if (auctionSelection.length > 0 && comparableProductKey(auctionSelection[0]) !== comparableProductKey(product)) {
@@ -241,14 +237,14 @@ export default function Explore() {
     }
     const nextSelection = [...auctionSelection, product];
     setAuctionSelection(nextSelection);
-    setAuctionSelectionHint(nextSelection.length < 3 ? "Select 3 or 4 gardeners offering the same product." : "");
+    setAuctionSelectionHint(nextSelection.length < 2 ? "Select at least 2 gardeners offering the same product." : "");
   };
 
   const startAuction = async (event) => {
     event.preventDefault();
     setAuctionMessage("");
-    if (auctionSelection.length < 3 || auctionSelection.length > 4) {
-      setAuctionMessage("Select 3 or 4 gardeners offering the same product before starting bidding.");
+    if (auctionSelection.length < 2) {
+      setAuctionMessage("Select at least 2 gardeners offering the same product before starting bidding.");
       return;
     }
     if (!Number.isFinite(Number(auctionForm.target_price)) || Number(auctionForm.target_price) <= 0 || Number(auctionForm.target_price) > lowestListingPrice) {
@@ -583,8 +579,8 @@ export default function Explore() {
             </span>
 
             {user?.role === "buyer" && auctionSelection.length > 0 && (
-              <button type="button" disabled={auctionSelection.length < 3} onClick={() => setAuctionOpen(true)} style={{ border: 0, borderRadius: 8, background: auctionSelection.length < 3 ? "#9ca3af" : "#174b35", color: "#fff", padding: "0.62rem 0.9rem", fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 7, cursor: auctionSelection.length < 3 ? "not-allowed" : "pointer" }}>
-                <Gavel size={16} /> Request best price ({auctionSelection.length}/4)
+              <button type="button" disabled={auctionSelection.length < 2} onClick={() => setAuctionOpen(true)} style={{ border: 0, borderRadius: 8, background: auctionSelection.length < 2 ? "#9ca3af" : "#174b35", color: "#fff", padding: "0.62rem 0.9rem", fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 7, cursor: auctionSelection.length < 2 ? "not-allowed" : "pointer" }}>
+                <Gavel size={16} /> Request best price ({auctionSelection.length})
               </button>
             )}
             {auctionSelectionHint && <span role="status" style={{ width: "100%", color: "#9a3412", background: "#fff7ed", border: "1px solid #fed7aa", padding: "7px 10px", borderRadius: 8, fontSize: ".78rem", fontWeight: 700 }}>{auctionSelectionHint}</span>}
@@ -936,7 +932,7 @@ export default function Explore() {
               <div>
                 <span style={{ color: "#166534", fontSize: ".74rem", fontWeight: 800, textTransform: "uppercase" }}>Reverse bidding</span>
                 <h2 style={{ margin: "4px 0", color: "#14251a" }}>Request the best price</h2>
-                <p style={{ margin: 0, color: "#64748b", fontSize: ".84rem" }}>Choose 3 or 4 gardeners offering the same product. Their bids stay private until bidding ends.</p>
+                <p style={{ margin: 0, color: "#64748b", fontSize: ".84rem" }}>Choose at least 2 gardeners offering the same product. Their bids stay private until bidding ends.</p>
               </div>
               <button type="button" onClick={() => setAuctionOpen(false)} style={{ border: 0, background: "transparent", fontSize: "1.4rem", color: "#64748b" }}>×</button>
             </div>

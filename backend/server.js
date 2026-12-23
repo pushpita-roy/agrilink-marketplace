@@ -69,6 +69,13 @@ async function ensureNotificationLinkColumns() {
   if (!names.has("related_auction_id")) await db.query("ALTER TABLE notifications ADD COLUMN related_auction_id INT UNSIGNED NULL, ADD KEY idx_notifications_auction (related_auction_id)");
 }
 
+async function ensureCartPriceColumn() {
+  const [columns] = await db.query(
+    "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cart_items' AND COLUMN_NAME = 'unit_price'",
+  );
+  if (!columns.length) await db.query("ALTER TABLE cart_items ADD COLUMN unit_price DECIMAL(10,2) NULL AFTER quantity");
+}
+
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -206,6 +213,7 @@ async function startServer() {
     );
     connection.release();
     await ensureNotificationLinkColumns();
+    await ensureCartPriceColumn();
     await ensureReverseAuctionTables();
 
     const PORT = Number(process.env.PORT) || 5000;
