@@ -3,7 +3,6 @@ const { emitToUser, emitToAdmin, broadcast } = require("../services/socketServic
 
 const getUserId = (user) => user.userId || user.user_id || user.id;
 
-// 1. Register / apply as delivery partner
 const registerDeliveryPartner = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -35,7 +34,6 @@ const registerDeliveryPartner = async (req, res) => {
   }
 };
 
-// 2. Toggle delivery partner availability
 const toggleAvailability = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -57,7 +55,6 @@ const toggleAvailability = async (req, res) => {
   }
 };
 
-// 3. Admin: Get all delivery partners
 const getDeliveryPartners = async (req, res) => {
   try {
     if (req.user.role !== "admin") {
@@ -78,7 +75,6 @@ const getDeliveryPartners = async (req, res) => {
   }
 };
 
-// 4. Admin: Assign delivery partner to an order
 const assignDeliveryPartner = async (req, res) => {
   let connection;
   try {
@@ -119,7 +115,6 @@ const assignDeliveryPartner = async (req, res) => {
     const partner = partners[0];
     const partnerEarnings = Number(delivery_fee) * 0.8; // 80% to rider, 20% to platform
 
-    // Check if delivery already exists for this order
     const [existingDelivery] = await connection.query(
       "SELECT delivery_id FROM deliveries WHERE order_id = ?",
       [order_id]
@@ -154,7 +149,6 @@ const assignDeliveryPartner = async (req, res) => {
       deliveryId = insertDel.insertId;
     }
 
-    // Update order status to delivery_assigned
     await connection.query(
       `UPDATE orders 
        SET delivery_partner_id = ?, delivery_fee = ?, order_status = 'delivery_assigned'
@@ -162,14 +156,12 @@ const assignDeliveryPartner = async (req, res) => {
       [partner.partner_user_id, delivery_fee, order_id]
     );
 
-    // Order status history
     await connection.query(
       `INSERT INTO order_status_history (order_id, changed_by_user_id, old_status, new_status, note)
        VALUES (?, ?, ?, 'delivery_assigned', ?)`,
       [order_id, getUserId(req.user), order.order_status, `Assigned to rider ${partner.full_name}`]
     );
 
-    // Notify delivery partner
     await connection.query(
       `INSERT INTO notifications (user_id, title, message, notification_type, related_order_id)
        VALUES (?, ?, ?, 'delivery', ?)`,
@@ -208,7 +200,6 @@ const assignDeliveryPartner = async (req, res) => {
   }
 };
 
-// 5. Update delivery status (by Partner or Admin)
 const updateDeliveryStatus = async (req, res) => {
   let connection;
   try {
@@ -240,7 +231,6 @@ const updateDeliveryStatus = async (req, res) => {
 
     const delivery = deliveries[0];
 
-    // Auth check: rider or admin
     if (delivery.partner_user_id !== userId && req.user.role !== "admin") {
       await connection.rollback();
       return res.status(403).json({ success: false, message: "Unauthorized." });
@@ -264,7 +254,6 @@ const updateDeliveryStatus = async (req, res) => {
       [status, proof_of_delivery_image || null, notes || null, actualPickup, actualDelivery, delivery_id]
     );
 
-    // Sync order status
     let correspondingOrderStatus = null;
     if (status === "picked_up") correspondingOrderStatus = "picked_up";
     else if (status === "out_for_delivery") correspondingOrderStatus = "out_for_delivery";
@@ -292,7 +281,6 @@ const updateDeliveryStatus = async (req, res) => {
       });
     }
 
-    // If delivered, update delivery partner stats & earnings
     if (status === "delivered") {
       await connection.query(
         `UPDATE delivery_partners
@@ -319,7 +307,6 @@ const updateDeliveryStatus = async (req, res) => {
   }
 };
 
-// 6. Get Partner Deliveries (Rider dashboard)
 const getPartnerDeliveries = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -355,7 +342,6 @@ const getPartnerDeliveries = async (req, res) => {
   }
 };
 
-// 7. Admin: View all deliveries
 const getAllDeliveries = async (req, res) => {
   try {
     if (req.user.role !== "admin") {

@@ -1,6 +1,5 @@
 const db = require("../config/db");
 
-// Get active FAQs for chip suggestions
 const getFaqs = async (req, res) => {
   try {
     const [faqs] = await db.query(
@@ -13,7 +12,6 @@ const getFaqs = async (req, res) => {
   }
 };
 
-// Process user message
 const askChatbot = async (req, res) => {
   try {
     const { message } = req.body;
@@ -27,7 +25,6 @@ const askChatbot = async (req, res) => {
     const cleanMsg = message.toLowerCase().trim();
     const words = cleanMsg.split(/[\s,?.!]+/).filter((w) => w.length > 1);
 
-    // Fetch active FAQs from the database
     const [faqs] = await db.query(
       "SELECT faq_id, question, answer, keywords FROM chatbot_faqs WHERE is_active = 1",
     );
@@ -62,7 +59,6 @@ const askChatbot = async (req, res) => {
       });
     }
 
-    // Keyword rule-based fallback handlers if not found in DB
     if (cleanMsg.includes("register") || cleanMsg.includes("sign up") || cleanMsg.includes("join") || cleanMsg.includes("account")) {
       return res.status(200).json({
         success: true,
@@ -103,7 +99,6 @@ const askChatbot = async (req, res) => {
       });
     }
 
-    // Default polite response
     return res.status(200).json({
       success: true,
       answer:

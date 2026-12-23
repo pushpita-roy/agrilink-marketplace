@@ -13,7 +13,9 @@ const publicUploadPrefix = `${String(configuredPublicUrl).replace(/\/$/, "")}/up
 // downloaded from Wikimedia Commons using the candidate file names below.
 const rules = [
   // Exact catalog variants must be listed before broad crop-name rules below.
-  [["cherry tomato seedling"], "cherry-tomato-seedling.jpg"], [["tomato seedling"], "tomato-seedlings.jpg"],
+  // The Commons "cherry-tomato-seedling" asset is a vintage gardening-tool
+  // catalogue page, not a plant. Use the verified live seedling photograph.
+  [["cherry tomato seedling"], "tomato-seedlings.jpg"], [["tomato seedling"], "tomato-seedlings.jpg"],
   [["green chili seedling"], "green-chili-seedling.jpg"], [["purple eggplant seedling"], "eggplant-seedling.jpg"],
   [["papaya seedling"], "papaya-seedling.jpg"], [["sweet pepper seedling"], "sweet-pepper-seedling.jpg"], [["marigold seedling"], "marigold-seedling.jpg"],
   [["guava seedling"], "guava-seedling.jpg"], [["strawberry seedling"], "strawberry-seedling.jpg"], [["lettuce seedling"], "lettuce-seedling.jpg"],
@@ -50,13 +52,13 @@ const rules = [
   [["lemon basil"], "lemon-basil.jpg"], [["lemongrass"], "lemongrass.jpg"], [["dill", "shulfa"], "dill.jpg"],
   [["parsley"], "parsley.jpg"], [["chives"], "chives.jpg"], [["rosemary"], "rosemary-plant.jpg"], [["aloe"], "aloe-vera.jpg"],
   [["moringa", "sajna pata"], "moringa-leaves.jpg"], [["kaffir lime"], "kaffir-lime-leaves.jpg"], [["taro leaves"], "taro-leaves.jpg"],
-  [["taro root", "kochu"], "taro-leaves.jpg"], [["potato"], "new-potatoes.jpg"], [["sweet potato"], "new-potatoes.jpg"],
-  [["shallot", "peyaj"], "shallot.jpg"], [["garlic"], "shallot.jpg"], [["turnip", "shalgom"], "turnip.jpg"],
+  [["taro leaves"], "taro-leaves.jpg"], [["taro root", "kochu"], "taro-root.jpg"], [["potato"], "new-potatoes.jpg"], [["sweet potato"], "sweet-potato.jpg"],
+  [["shallot", "peyaj"], "shallot.jpg"], [["garlic"], "garlic.jpg"], [["turnip", "shalgom"], "turnip.jpg"],
   [["swiss chard"], "swiss-chard.jpg"], [["broccoli"], "broccoli.jpg"], [["kale"], "kale.jpg"], [["pak choi"], "baby-bok-choy.jpg"],
   [["bok choy"], "baby-bok-choy.jpg"], [["rocket", "arugula"], "arugula.jpg"], [["celery leaves"], "celery-leaves.jpg"], [["celery stalk"], "celery-stalks.jpg"],
-  [["microgreens", "pea shoots"], "radish-microgreens.jpg"], [["sunflower"], "mustard-microgreens.jpg"], [["wheatgrass"], "wheatgrass.jpg"],
+  [["microgreens", "pea shoots"], "radish-microgreens.jpg"], [["sunflower"], "sunflower-microgreens.jpg"], [["wheatgrass"], "wheatgrass.jpg"],
   [["mung bean", "sprouts"], "mung-bean-sprouts.jpg"], [["drumstick"], "drumstick.jpg"], [["seedling"], "tomato-seedlings.jpg"],
-  [["marigold"], "marigold-seedling.jpg"], [["butterfly pea"], "pumpkin-flowers.jpg"],
+  [["marigold"], "marigold-seedling.jpg"], [["butterfly pea"], "butterfly-pea.jpg"],
 ];
 
 const sourceCandidates = {

@@ -143,11 +143,9 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/chat", chatRoutes);
 
-// Marketplace upgrade routes
 app.use("/api/negotiations", negotiationRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/inventory", inventoryRoutes);
-// app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/disputes", disputeRoutes);
 app.use("/api/coupons", couponRoutes);

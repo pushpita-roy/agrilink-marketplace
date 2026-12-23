@@ -12,7 +12,6 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// ── Storage config ─────────────────────────────────────────────────────────
 const makeStorage = (prefix) =>
   multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
@@ -62,7 +61,7 @@ async function hasValidImageSignature(file) {
 
 async function removeUploadedFile(filePath) {
   if (!filePath) return;
-  try { await fs.promises.unlink(filePath); } catch { /* ignore cleanup failures */ }
+  try { await fs.promises.unlink(filePath); } catch {}
 }
 
 const cropUpload = multer({
@@ -77,7 +76,6 @@ const avatarUpload = multer({
   fileFilter: imageFilter,
 });
 
-// ── POST /api/upload/crop-image ────────────────────────────────────────────
 router.post("/crop-image", authMiddleware, requireRole("gardener"), cropUpload.single("image"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, message: "No image file received." });
@@ -91,7 +89,6 @@ router.post("/crop-image", authMiddleware, requireRole("gardener"), cropUpload.s
   return res.json({ success: true, imageUrl });
 });
 
-// ── POST /api/upload/avatar  (requires auth) ───────────────────────────────
 // Saves the file and immediately updates the user's profile_image column.
 router.post("/avatar", authMiddleware, avatarUpload.single("avatar"), async (req, res) => {
   if (!req.file) {
@@ -102,7 +99,6 @@ router.post("/avatar", authMiddleware, avatarUpload.single("avatar"), async (req
     return res.status(400).json({ success: false, message: "Image contents do not match the uploaded file type." });
   }
 
-  // Remove old files with other extensions if this user changed format (e.g. .jpg to .png)
   const currentExt = path.extname(req.file.filename).toLowerCase();
   const baseName = path.basename(req.file.filename, currentExt);
   const commonExts = [".jpg", ".jpeg", ".png", ".webp"];
@@ -110,7 +106,7 @@ router.post("/avatar", authMiddleware, avatarUpload.single("avatar"), async (req
     if (ext !== currentExt) {
       const oldFilePath = path.join(uploadDir, `${baseName}${ext}`);
       if (fs.existsSync(oldFilePath)) {
-        try { fs.unlinkSync(oldFilePath); } catch (e) { /* ignore */ }
+        try { fs.unlinkSync(oldFilePath); } catch (e) {}
       }
     }
   }
@@ -122,7 +118,6 @@ router.post("/avatar", authMiddleware, avatarUpload.single("avatar"), async (req
 
   try {
     if (role === "gardener") {
-      // Upsert gardener_profiles.profile_image
       const [rows] = await db.query(
         "SELECT gardener_profile_id FROM gardener_profiles WHERE user_id = ?",
         [userId]

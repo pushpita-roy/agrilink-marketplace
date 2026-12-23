@@ -26,7 +26,6 @@ function addBuyerPickupOtp(order, isBuyer) {
   delete order.pickup_otp_attempts;
 }
 
-// 1. Add product to buyer cart
 exports.addToCart = async (req, res) => {
   try {
     if (req.user.role !== "buyer") {
@@ -120,7 +119,6 @@ exports.addToCart = async (req, res) => {
   }
 };
 
-// 2. Multi-gardener self-pickup checkout with commission calculation
 exports.checkout = async (req, res) => {
   let connection;
 
@@ -193,7 +191,6 @@ exports.checkout = async (req, res) => {
       });
     }
 
-    // Validate stock and product availability
     for (const item of items) {
       if (
         item.availability !== "available" ||
@@ -208,13 +205,11 @@ exports.checkout = async (req, res) => {
       }
     }
 
-    // Platform commission rate
     const [settings] = await connection.query(
       "SELECT setting_value FROM platform_settings WHERE setting_key = 'platform_commission_rate'",
     );
     const commissionRate = settings.length ? parseFloat(settings[0].setting_value) : 5.0;
 
-    // Validate Coupon if supplied
     let couponDiscount = 0;
     let couponRecord = null;
     if (coupon_code) {
@@ -239,7 +234,6 @@ exports.checkout = async (req, res) => {
       }
     }
 
-    // Group products by gardener
     const groupedItems = {};
     for (const item of items) {
       const gardenerId = item.gardener_user_id;
@@ -257,7 +251,6 @@ exports.checkout = async (req, res) => {
       let gardenerSubtotal = 0;
       for (const it of gardenerItems) {
         let unitPrice = parseFloat(it.price);
-        // Check bulk pricing tier
         if (it.bulk_pricing) {
           try {
             const tiers = typeof it.bulk_pricing === "string" ? JSON.parse(it.bulk_pricing) : it.bulk_pricing;
@@ -269,14 +262,12 @@ exports.checkout = async (req, res) => {
               }
             }
           } catch (e) {
-            // ignore JSON parse fallback
           }
         }
         it.appliedPrice = unitPrice;
         gardenerSubtotal += unitPrice * parseFloat(it.quantity);
       }
 
-      // Calculate order discount if coupon applies
       let orderDiscount = 0;
       if (!couponApplied && couponRecord &&
           gardenerSubtotal >= parseFloat(couponRecord.min_purchase_amount || 0)) {
@@ -335,7 +326,6 @@ exports.checkout = async (req, res) => {
 
       const orderId = orderResult.insertId;
 
-      // Status history entry
       await connection.query(
         `INSERT INTO order_status_history
          (order_id, changed_by_user_id, old_status, new_status, note)
@@ -343,7 +333,6 @@ exports.checkout = async (req, res) => {
         [orderId, buyerId, "Buyer initiated order checkout"],
       );
 
-      // Order items & stock deduction with inventory audit logs
       for (const item of gardenerItems) {
         const itemLineTotal = item.appliedPrice * parseFloat(item.quantity);
 
@@ -405,7 +394,6 @@ exports.checkout = async (req, res) => {
         );
       }
 
-      // Record coupon redemption if applicable
       if (couponRecord && orderDiscount > 0) {
         await connection.query(
           `INSERT INTO coupon_redemptions (coupon_id, user_id, order_id, discount_applied)
@@ -418,7 +406,6 @@ exports.checkout = async (req, res) => {
         );
       }
 
-      // Gardener notification
       await connection.query(
         `INSERT INTO notifications
          (user_id, title, message, notification_type, related_order_id)
@@ -446,7 +433,6 @@ exports.checkout = async (req, res) => {
       return res.status(400).json({ success: false, message: "Your cart does not meet this coupon's minimum purchase requirement." });
     }
 
-    // Clear cart after checkout
     await CartModel.clearCart(cartId, connection);
 
     await connection.commit();
@@ -485,7 +471,6 @@ exports.checkout = async (req, res) => {
   }
 };
 
-// 3. Buyer's order history
 exports.getBuyerOrders = async (req, res) => {
   try {
     if (req.user.role !== "buyer") {
@@ -548,7 +533,6 @@ exports.getBuyerOrders = async (req, res) => {
   }
 };
 
-// 4. Gardener's incoming orders
 exports.getGardenerOrders = async (req, res) => {
   try {
     if (req.user.role !== "gardener") {
@@ -605,7 +589,6 @@ exports.getGardenerOrders = async (req, res) => {
   }
 };
 
-// 5. Update complete order status (13 states supported)
 exports.updateOrderStatus = async (req, res) => {
   let connection;
 
@@ -672,7 +655,6 @@ exports.updateOrderStatus = async (req, res) => {
 
     const order = orders[0];
 
-    // Authorization: gardener, buyer (for cancel or dispute), or admin
     const isAdmin = req.user.role === "admin";
     const isGardener = order.gardener_user_id === userId;
     const isBuyer = order.buyer_user_id === userId;
@@ -775,7 +757,6 @@ exports.updateOrderStatus = async (req, res) => {
       );
     }
 
-    // If declining or cancelling, restore product stock and log audit
     if (newStatus === "declined" || newStatus === "cancelled" || newStatus === "no_show") {
       const [items] = await connection.query(
         "SELECT product_id, quantity FROM order_items WHERE order_id = ?",
@@ -915,7 +896,6 @@ exports.updateOrderStatus = async (req, res) => {
       );
     }
 
-    // Record timeline history
     await connection.query(
       `INSERT INTO order_status_history
        (order_id, changed_by_user_id, old_status, new_status, note)
@@ -994,7 +974,6 @@ exports.updateOrderStatus = async (req, res) => {
   }
 };
 
-// 6. Get Cart
 exports.getCart = async (req, res) => {
   if (req.user.role !== "buyer") {
     return res.status(403).json({
@@ -1124,7 +1103,6 @@ exports.getCart = async (req, res) => {
   }
 };
 
-// 7. Update Cart Item Quantity (+ / -)
 exports.updateCartItemQuantity = async (req, res) => {
   try {
     if (req.user.role !== "buyer") {
@@ -1175,7 +1153,6 @@ exports.updateCartItemQuantity = async (req, res) => {
   }
 };
 
-// 8. Remove item from cart
 exports.removeCartItem = async (req, res) => {
   try {
     if (req.user.role !== "buyer") {
@@ -1222,7 +1199,6 @@ exports.removeCartItem = async (req, res) => {
   }
 };
 
-// 9. Single Order Details & Status History
 exports.getOrderDetails = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -1292,7 +1268,6 @@ exports.getOrderDetails = async (req, res) => {
   }
 };
 
-// 10. Order confirmation by Order Number or ID
 exports.getOrderConfirmation = async (req, res) => {
   try {
     const { identifier } = req.params;
@@ -1342,7 +1317,6 @@ exports.getOrderConfirmation = async (req, res) => {
   }
 };
 
-// 11. Admin get all orders
 exports.getAdminOrders = async (req, res) => {
   try {
     if (req.user.role !== "admin") {

@@ -69,7 +69,6 @@ export default function ProductDetails() {
   const [savingWishlist, setSavingWishlist] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
 
-  // Negotiation Modal State
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [offeredPrice, setOfferedPrice] = useState("");
   const [offeredQuantity, setOfferedQuantity] = useState(1);
@@ -266,7 +265,6 @@ export default function ProductDetails() {
     }
   };
 
-  // Submit negotiation offer
   const handleSubmitOffer = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
@@ -329,7 +327,6 @@ export default function ProductDetails() {
 
   const isCurrentGardenerCrop = user?.role === "gardener" && user?.userId === product?.gardener_user_id;
 
-  // Parse bulk pricing tiers if available
   let bulkTiers = [];
   if (product.bulk_pricing) {
     try {
@@ -367,7 +364,6 @@ export default function ProductDetails() {
           alignItems: "start",
         }}
       >
-        {/* Left: Product Images & Quality Badges */}
         <div>
           <div
             style={{
@@ -385,7 +381,6 @@ export default function ProductDetails() {
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
 
-            {/* Freshness Badge */}
             <span
               style={{
                 position: "absolute",
@@ -407,7 +402,6 @@ export default function ProductDetails() {
               {product.freshness_status?.replace(/_/g, " ").toUpperCase() || "FRESH HARVEST"}
             </span>
 
-            {/* Quality Grade Badge */}
             <span
               style={{
                 position: "absolute",
@@ -429,7 +423,6 @@ export default function ProductDetails() {
             </span>
           </div>
 
-          {/* Hyperlocal Agricultural Specs Box */}
           <div
             style={{
               marginTop: "1.25rem",
@@ -484,7 +477,6 @@ export default function ProductDetails() {
           </div>
         </div>
 
-        {/* Right: Product Info & Purchase Actions */}
         <div>
           <div style={{ display: "flex", gap: "8px", marginBottom: "0.75rem", flexWrap: "wrap" }}>
             <span
@@ -549,7 +541,6 @@ export default function ProductDetails() {
             {product.description || "Fresh produce harvested straight from neighborhood rooftop gardens. Clean, pesticide-free, zero food miles."}
           </p>
 
-          {/* Bulk Pricing Tier Callout */}
           {bulkTiers && bulkTiers.length > 0 && (
             <div
               style={{
@@ -582,7 +573,6 @@ export default function ProductDetails() {
             </div>
           )}
 
-          {/* Gardener Box */}
           <div
             style={{
               border: "1px solid #e5e7eb",
@@ -649,7 +639,6 @@ export default function ProductDetails() {
               </div>
             )}
 
-            {/* Geolocation Distance Measure Card */}
             <div
               style={{
                 marginTop: "0.75rem",
@@ -705,7 +694,6 @@ export default function ProductDetails() {
             </div>
           </div>
 
-          {/* Role Check Action Section */}
           {user?.role === "gardener" ? (
             <div
               style={{
@@ -771,7 +759,6 @@ export default function ProductDetails() {
             </div>
           ) : (
             <>
-              {/* Quantity Counter */}
               <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "1.75rem" }}>
                 <label style={{ fontSize: "0.9rem", fontWeight: 700 }}>
                   Quantity ({product.unit}):
@@ -811,7 +798,6 @@ export default function ProductDetails() {
                 </span>
               </div>
 
-              {/* Purchase & Bidding Action Grid */}
               <div style={{ display: "grid", gridTemplateColumns: product.allow_negotiation ? "1fr 1fr 1fr" : "1fr 1fr", gap: "0.75rem" }}>
                 <button
                   onClick={handleAddToCart}
@@ -913,7 +899,6 @@ export default function ProductDetails() {
               </button>}
               {showReportModal && <ReportModal target={{ product_id: product.product_id }} targetLabel="this listing" onClose={() => setShowReportModal(false)} />}
 
-      {/* Smart Bidding & Price Negotiation Modal */}
       {showOfferModal && (
         <div
           style={{

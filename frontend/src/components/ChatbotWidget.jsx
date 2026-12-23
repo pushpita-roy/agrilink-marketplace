@@ -82,7 +82,6 @@ export default function ChatbotWidget() {
             border: "1px solid #e5e7eb",
           }}
         >
-          {/* Header */}
           <div
             style={{
               background: "#1e7040",
@@ -109,7 +108,6 @@ export default function ChatbotWidget() {
             </button>
           </div>
 
-          {/* Message List */}
           <div
             style={{
               flex: 1,
@@ -144,7 +142,6 @@ export default function ChatbotWidget() {
             )}
           </div>
 
-          {/* Input Box */}
           <form
             onSubmit={handleSend}
             style={{

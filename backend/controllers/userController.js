@@ -50,7 +50,7 @@ function validatePassword(password) {
 }
 
 function validateContactNumber(phone) {
-  if (!phone) return null; // optional
+  if (!phone) return null;
   const phoneRegex = /^\+880\s1[3-9]\d{8}$/;
   if (!phoneRegex.test(phone.trim())) {
     return "Contact Number must be in the format +880 1[3-9]XXXXXXXX (e.g. +880 1712345678).";
@@ -58,7 +58,6 @@ function validateContactNumber(phone) {
   return null;
 }
 
-// 1. Get current gardener profile
 const getGardenerProfile = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -80,7 +79,6 @@ const getGardenerProfile = async (req, res) => {
   }
 };
 
-// 2. Update current gardener profile
 const updateGardenerProfile = async (req, res) => {
   const body = req.body || {};
   const userId = getUserId(req.user);
@@ -151,7 +149,6 @@ const updateGardenerProfile = async (req, res) => {
   }
 };
 
-// 3. Get current buyer profile & preferences
 const getBuyerProfile = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -211,7 +208,6 @@ const getBuyerProfile = async (req, res) => {
   }
 };
 
-// 4. Update current buyer profile & preferences
 const updateBuyerProfile = async (req, res) => {
   const body = req.body || {};
   const userId = getUserId(req.user);
@@ -291,7 +287,6 @@ const updateBuyerProfile = async (req, res) => {
   }
 };
 
-// Admin account profile (separate from marketplace platform settings)
 const getAdminProfile = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -356,7 +351,6 @@ const updateAdminProfile = async (req, res) => {
   }
 };
 
-// 5. Get Public Gardener Profile
 const getPublicGardenerProfile = async (req, res) => {
   try {
     const gardenerId = req.params.id;
@@ -390,7 +384,6 @@ const getPublicGardenerProfile = async (req, res) => {
       delete gardener.longitude;
     }
 
-    // Fetch gardener's active products
     const [products] = await db.query(
       `SELECT p.*, pi.image_path AS image_url
        FROM products p
@@ -412,7 +405,6 @@ const getPublicGardenerProfile = async (req, res) => {
       delete product.gardener_phone;
     }
 
-    // Fetch reviews
     const [reviews] = await db.query(
       [
         "SELECT r.review_id, r.rating, r.review_text, r.created_at,",
@@ -448,7 +440,6 @@ const getPublicGardenerProfile = async (req, res) => {
   }
 };
 
-// 6. Change Password (Authenticated user)
 const changePassword = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -493,7 +484,6 @@ const changePassword = async (req, res) => {
   }
 };
 
-// 7. Admin: Get platform statistics
 const getAdminStats = async (req, res) => {
   try {
     if (req.user.role !== "admin") {
@@ -526,7 +516,6 @@ const getAdminStats = async (req, res) => {
   }
 };
 
-// 8. Admin: Get all users with stats
 const getAllUsers = async (req, res) => {
   try {
     if (req.user.role !== "admin") {
@@ -564,7 +553,6 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// 9. Admin: Update user status (active / suspended)
 const updateUserStatus = async (req, res) => {
   let connection;
   let inTransaction = false;

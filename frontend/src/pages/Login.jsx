@@ -24,7 +24,6 @@ export default function Login() {
         const { user, token } = response.data;
         login(user, token);
 
-        // Redirect according to role
         if (user.role === "gardener") {
           navigate("/gardener/dashboard");
         } else if (user.role === "admin") {

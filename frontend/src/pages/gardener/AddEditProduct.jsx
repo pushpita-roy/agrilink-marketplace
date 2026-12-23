@@ -19,7 +19,6 @@ export default function AddEditProduct() {
     description: "",
     availability: "available",
     image_url: "",
-    // Step 4 & 5 enhancements
     harvest_date: "",
     expected_harvest_date: "",
     best_before_date: "",
@@ -85,7 +84,6 @@ export default function AddEditProduct() {
     }
   }, [id, isEditMode]);
 
-  // Image upload and validation
   const handleImageFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -264,7 +262,6 @@ export default function AddEditProduct() {
         )}
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          {/* Crop Name & Category */}
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1rem" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
@@ -299,7 +296,6 @@ export default function AddEditProduct() {
             </div>
           </div>
 
-          {/* Pricing, Quantity & Unit */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
             <div>
               <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
@@ -353,7 +349,6 @@ export default function AddEditProduct() {
             </div>
           </div>
 
-          {/* Harvest & Quality Specifications (Step 4) */}
           <div style={{ background: "#f8fafc", padding: "1.25rem", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
             <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 800, color: "#1e293b", display: "flex", alignItems: "center", gap: "6px" }}>
               <Award size={18} color="#1e7040" /> Harvest & Agricultural Attributes
@@ -464,7 +459,6 @@ export default function AddEditProduct() {
             </div>
           </div>
 
-          {/* Smart Bidding & Negotiation Rules (Step 2) */}
           <div style={{ background: "#fffbeb", padding: "1.25rem", borderRadius: "12px", border: "1px solid #fde68a" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -530,7 +524,6 @@ export default function AddEditProduct() {
             )}
           </div>
 
-          {/* Description */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Description & Harvest Story
@@ -544,7 +537,6 @@ export default function AddEditProduct() {
             />
           </div>
 
-          {/* Photo Upload */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Produce Photo <span style={{ color: "#6b7280", fontWeight: 500 }}>(recommended)</span>

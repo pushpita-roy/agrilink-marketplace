@@ -6,9 +6,7 @@ const { isMarketplaceChatPair, hasOrderRelationship } = require("./chatAccess");
 
 let io = null;
 
-// Track online users: userId -> Set of socket IDs
 const userSockets = new Map();
-// Track roles
 const onlineRoles = {
   buyers: new Set(),
   gardeners: new Set(),
@@ -84,23 +82,19 @@ function initSocket(httpServer) {
     let currentUserId = null;
     let currentUserRole = null;
 
-    // ── Authentication & Room Join ──────────────────────────────────────────
     socket.on("user:join", () => {
       const { userId, role } = socket.user;
       if (!userId) return;
       currentUserId = Number(userId);
       currentUserRole = role;
 
-      // Add to socket user map
       if (!userSockets.has(currentUserId)) {
         userSockets.set(currentUserId, new Set());
       }
       userSockets.get(currentUserId).add(socket.id);
 
-      // Join private user room
       socket.join(`user_${currentUserId}`);
 
-      // Track by role
       if (role === "admin") {
         socket.join("admin");
         onlineRoles.admins.add(currentUserId);
@@ -110,7 +104,6 @@ function initSocket(httpServer) {
         onlineRoles.buyers.add(currentUserId);
       }
 
-      // Broadcast user online status
       io.emit("presence:update", {
         userId: currentUserId,
         status: "online",
@@ -118,11 +111,9 @@ function initSocket(httpServer) {
         onlineUsersCount: userSockets.size,
       });
 
-      // Broadcast updated admin stats
       emitToAdmin("admin:presence_updated", getOnlineStats());
     });
 
-    // ── Live Chat Events ───────────────────────────────────────────────────
     socket.on("call:invite", async ({ receiver_id } = {}, acknowledge) => {
       const reply = (payload) => { if (typeof acknowledge === "function") acknowledge(payload); };
       try {
@@ -221,7 +212,6 @@ function initSocket(httpServer) {
           if (!orderRows.length) return;
         }
 
-        // Persist message in database
         const [result] = await db.query(
           `INSERT INTO messages (sender_id, receiver_id, order_id, product_id, message_text, is_read)
            VALUES (?, ?, ?, ?, ?, 0)`,
@@ -243,12 +233,10 @@ function initSocket(httpServer) {
           created_at: new Date().toISOString(),
         };
 
-        // Emit to receiver room
         emitToUser(recipientId, "chat:received", newMsg);
         // Echo back to sender for instant sync across multiple tabs/devices
         emitToUser(sender_id, "chat:sent", newMsg);
 
-        // Also emit notification to receiver
         emitToUser(recipientId, "notification:new", {
           title: `New message from ${socket.user.fullName || "a marketplace user"}`,
           message: message.slice(0, 80),
@@ -262,7 +250,6 @@ function initSocket(httpServer) {
       }
     });
 
-    // Typing indicator
     socket.on("chat:typing", async ({ receiver_id, isTyping } = {}) => {
       try {
         const senderId = Number(socket.user.userId || socket.user.user_id);
@@ -278,7 +265,6 @@ function initSocket(httpServer) {
       }
     });
 
-    // Mark as read
     socket.on("chat:mark_read", async ({ sender_id } = {}) => {
       try {
         const receiverId = Number(socket.user.userId || socket.user.user_id);
@@ -297,7 +283,6 @@ function initSocket(httpServer) {
       }
     });
 
-    // ── Disconnection ──────────────────────────────────────────────────────
     socket.on("disconnect", async () => {
       if (currentUserId && userSockets.has(currentUserId)) {
         const sockets = userSockets.get(currentUserId);

@@ -7,7 +7,6 @@ import {
   Compass, Eye, Gauge, AlertTriangle, RefreshCw,
 } from "lucide-react";
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
 function rainBar(chance) {
   const pct = parseInt(chance) || 0;
   const color = pct >= 70 ? "#2563eb" : pct >= 40 ? "#7c3aed" : "#10b981";
@@ -155,11 +154,9 @@ export default function WeatherTips() {
     ? weather?.coordinates?.resolved_location || "My Location"
     : selectedArea;
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div style={{ maxWidth: "1050px", margin: "2.5rem auto", padding: "0 1.5rem" }}>
 
-      {/* Area Selector Bar */}
       <div
         style={{
           display: "flex",
@@ -282,7 +279,6 @@ export default function WeatherTips() {
         </div>
       )}
 
-      {/* Alert Banner (if any) */}
       {weather?.alerts?.length > 0 && (
         <div
           style={{
@@ -310,7 +306,6 @@ export default function WeatherTips() {
         </div>
       )}
 
-      {/* Main Climate Banner */}
       <div
         style={{
           background: "linear-gradient(135deg, #1e7040 0%, #155724 100%)",
@@ -336,7 +331,6 @@ export default function WeatherTips() {
                 alignItems: "center",
               }}
             >
-              {/* Temperature panel */}
               <div>
                 <div
                   style={{
@@ -376,21 +370,18 @@ export default function WeatherTips() {
                 </div>
               </div>
 
-              {/* Humidity */}
               <div style={{ background: "rgba(255,255,255,0.12)", padding: "1.25rem", borderRadius: "12px", textAlign: "center" }}>
                 <Droplets size={24} style={{ margin: "0 auto 4px", opacity: 0.9 }} />
                 <div style={{ fontSize: "1.5rem", fontWeight: 800 }}>{weather.humidity}%</div>
                 <div style={{ fontSize: "0.78rem", opacity: 0.8 }}>Humidity</div>
               </div>
 
-              {/* Wind */}
               <div style={{ background: "rgba(255,255,255,0.12)", padding: "1.25rem", borderRadius: "12px", textAlign: "center" }}>
                 <Wind size={24} style={{ margin: "0 auto 4px", opacity: 0.9 }} />
                 <div style={{ fontSize: "1.5rem", fontWeight: 800 }}>{weather.wind_speed} km/h</div>
                 <div style={{ fontSize: "0.78rem", opacity: 0.8 }}>Wind Speed</div>
               </div>
 
-              {/* Rain */}
               <div style={{ background: "rgba(255,255,255,0.12)", padding: "1.25rem", borderRadius: "12px", textAlign: "center" }}>
                 <CloudRain size={24} style={{ margin: "0 auto 4px", opacity: 0.9 }} />
                 <div style={{ fontSize: "1.5rem", fontWeight: 800 }}>
@@ -406,7 +397,6 @@ export default function WeatherTips() {
               </div>
             </div>
 
-            {/* Extra stats row (if live WeatherAPI data) */}
             {(weather.uv_index != null || weather.pressure || weather.vis_km != null) && (
               <div
                 style={{
@@ -440,7 +430,6 @@ export default function WeatherTips() {
               </div>
             )}
 
-            {/* Rooftop Tip Banner */}
             <div
               style={{
                 marginTop: "1.75rem",
@@ -463,7 +452,6 @@ export default function WeatherTips() {
         ) : null}
       </div>
 
-      {/* 3-Day Forecast */}
       {weather?.forecast?.length > 0 && (
         <div
           style={{
@@ -538,7 +526,6 @@ export default function WeatherTips() {
         </div>
       )}
 
-      {/* Seasonal Gardening Tips */}
       <div style={{ marginBottom: "3rem" }}>
         <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#1f2937", marginBottom: "0.5rem" }}>
           🌱 Seasonal Rooftop Care Practices

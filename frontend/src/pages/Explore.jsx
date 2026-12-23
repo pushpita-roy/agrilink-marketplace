@@ -19,6 +19,7 @@ import {
 
 const CATEGORIES = ["All", "Vegetables", "Fruits", "Herbs", "Others"];
 const comparableProductName = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+const comparableProductKey = (product) => `${comparableProductName(product?.product_name)}|${String(product?.unit || "").trim().toLowerCase()}`;
 
 function getProductImageUrl(imageUrl) {
   if (typeof imageUrl !== "string" || !imageUrl.trim()) return producePlaceholder;
@@ -47,7 +48,7 @@ export default function Explore() {
   const [area, setArea] = useState(searchParams.get("area") || "");
   const [maxPrice, setMaxPrice] = useState(300);
   const [availability, setAvailability] = useState("all");
-  const [distanceRadius, setDistanceRadius] = useState("all"); // '1', '3', '5', '10', 'all'
+  const [distanceRadius, setDistanceRadius] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [auctionSelection, setAuctionSelection] = useState([]);
   const [auctionOpen, setAuctionOpen] = useState(false);
@@ -55,8 +56,7 @@ export default function Explore() {
   const [auctionMessage, setAuctionMessage] = useState("");
   const [auctionSelectionHint, setAuctionSelectionHint] = useState("");
 
-  // Geolocation state for distance measurement
-  const [userCoords, setUserCoords] = useState(null); // { lat, lng, name, source }
+  const [userCoords, setUserCoords] = useState(null);
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [trackingLocation, setTrackingLocation] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -158,7 +158,6 @@ export default function Explore() {
       }
       params.max_price = maxPrice;
 
-      // Always pass user coordinates if available to measure distance
       if (Number.isFinite(userCoords?.lat) && Number.isFinite(userCoords?.lng)) {
         params.user_lat = userCoords.lat;
         params.user_lng = userCoords.lng;
@@ -229,24 +228,33 @@ export default function Explore() {
     event.stopPropagation();
     if (auctionSelection.some((item) => item.product_id === product.product_id)) {
       setAuctionSelection(auctionSelection.filter((item) => item.product_id !== product.product_id));
-      setAuctionSelectionHint("");
+      setAuctionSelectionHint(auctionSelection.length - 1 < 3 ? "Select 3 or 4 gardeners offering the same product." : "");
       return;
     }
-    if (auctionSelection.length >= 5) {
-      setAuctionSelectionHint("You can compare up to five sellers at once.");
+    if (auctionSelection.length >= 4) {
+      setAuctionSelectionHint("You can compare up to four gardeners at once.");
       return;
     }
-    if (auctionSelection.length > 0 && comparableProductName(auctionSelection[0].product_name) !== comparableProductName(product.product_name)) {
+    if (auctionSelection.length > 0 && comparableProductKey(auctionSelection[0]) !== comparableProductKey(product)) {
       setAuctionSelectionHint(`Choose another ${auctionSelection[0].product_name} listing. Different products cannot compete in one auction.`);
       return;
     }
-    setAuctionSelection([...auctionSelection, product]);
-    setAuctionSelectionHint("");
+    const nextSelection = [...auctionSelection, product];
+    setAuctionSelection(nextSelection);
+    setAuctionSelectionHint(nextSelection.length < 3 ? "Select 3 or 4 gardeners offering the same product." : "");
   };
 
   const startAuction = async (event) => {
     event.preventDefault();
     setAuctionMessage("");
+    if (auctionSelection.length < 3 || auctionSelection.length > 4) {
+      setAuctionMessage("Select 3 or 4 gardeners offering the same product before starting bidding.");
+      return;
+    }
+    if (!Number.isFinite(Number(auctionForm.target_price)) || Number(auctionForm.target_price) <= 0 || Number(auctionForm.target_price) > lowestListingPrice) {
+      setAuctionMessage(`Enter a maximum price at or below the lowest selected listing price of BDT ${lowestListingPrice.toFixed(2)}.`);
+      return;
+    }
     try {
       await axiosClient.post("/reverse-auctions", {
         product_ids: auctionSelection.map((item) => item.product_id),
@@ -262,6 +270,10 @@ export default function Explore() {
       setAuctionMessage(requestError.response?.data?.message || "Could not start the live price request.");
     }
   };
+
+  const lowestListingPrice = auctionSelection.length
+    ? Math.min(...auctionSelection.map((item) => Number(item.price)))
+    : 0;
 
   const handleAddToCart = async (e, productId) => {
     e.stopPropagation();
@@ -288,7 +300,6 @@ export default function Explore() {
 
   return (
     <div className="marketplace-page">
-      {/* Title & Header */}
       <div className="marketplace-heading" style={{ marginBottom: "2rem" }}>
         <h1 style={{ fontSize: "2rem", fontWeight: 800, color: "#1f2937", marginBottom: "0.25rem" }}>
           Explore Hyper-Local Produce
@@ -298,7 +309,6 @@ export default function Explore() {
         </p>
       </div>
 
-      {/* Main Grid: Sidebar Filters & Product Results */}
       <div
         className="marketplace-layout"
         style={{
@@ -308,7 +318,6 @@ export default function Explore() {
           alignItems: "start",
         }}
       >
-        {/* Filters Sidebar */}
         <div
           className="marketplace-filters"
           style={{
@@ -343,7 +352,6 @@ export default function Explore() {
             </button>
           </div>
 
-          {/* Search by Name */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Search by Crop Name
@@ -378,7 +386,6 @@ export default function Explore() {
             </div>
           </div>
 
-          {/* Free Geolocation & Distance Measure */}
           <div className="marketplace-location" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "0.85rem", borderRadius: "10px" }}>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "#166534", marginBottom: "6px" }}>
               📍 Real-Time Geolocation
@@ -436,7 +443,6 @@ export default function Explore() {
             </div>
           </div>
 
-          {/* Categories Filter */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "8px" }}>
               Category
@@ -466,7 +472,6 @@ export default function Explore() {
             </div>
           </div>
 
-          {/* Neighborhood Area */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Neighborhood / Area
@@ -492,7 +497,6 @@ export default function Explore() {
             </select>
           </div>
 
-          {/* Approximate Distance Filter */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Distance Radius (3km Walkable)
@@ -517,7 +521,6 @@ export default function Explore() {
             </select>
           </div>
 
-          {/* Availability Filter */}
           <div>
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}>
               Availability
@@ -541,7 +544,6 @@ export default function Explore() {
             </select>
           </div>
 
-          {/* Price Range Filter Slider */}
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
               <label style={{ fontSize: "0.85rem", fontWeight: 700 }}>Max Price</label>
@@ -559,10 +561,8 @@ export default function Explore() {
           </div>
         </div>
 
-        {/* Product Results */}
         <div className="marketplace-results">
           {productsError && <div role="alert" style={{ marginBottom: "1rem", padding: "0.8rem 1rem", borderRadius: 8, background: "#fef2f2", color: "#b91c1c" }}>{productsError}</div>}
-          {/* Top Sort Bar */}
           <div
             className="marketplace-sort"
             style={{
@@ -583,8 +583,8 @@ export default function Explore() {
             </span>
 
             {user?.role === "buyer" && auctionSelection.length > 0 && (
-              <button type="button" onClick={() => setAuctionOpen(true)} style={{ border: 0, borderRadius: 8, background: "#174b35", color: "#fff", padding: "0.62rem 0.9rem", fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 7 }}>
-                <Gavel size={16} /> Request best price ({auctionSelection.length}/5)
+              <button type="button" disabled={auctionSelection.length < 3} onClick={() => setAuctionOpen(true)} style={{ border: 0, borderRadius: 8, background: auctionSelection.length < 3 ? "#9ca3af" : "#174b35", color: "#fff", padding: "0.62rem 0.9rem", fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 7, cursor: auctionSelection.length < 3 ? "not-allowed" : "pointer" }}>
+                <Gavel size={16} /> Request best price ({auctionSelection.length}/4)
               </button>
             )}
             {auctionSelectionHint && <span role="status" style={{ width: "100%", color: "#9a3412", background: "#fff7ed", border: "1px solid #fed7aa", padding: "7px 10px", borderRadius: 8, fontSize: ".78rem", fontWeight: 700 }}>{auctionSelectionHint}</span>}
@@ -616,7 +616,7 @@ export default function Explore() {
           {loading ? (
             <p style={{ textAlign: "center", color: "#6b7280", padding: "4rem" }}>Loading marketplace...</p>
           ) : productsError ? null : products.length === 0 ? (
-            /* Empty Search Results Page / State */
+
             <div
               className="marketplace-empty"
               style={{
@@ -687,7 +687,6 @@ export default function Explore() {
                 </button>
               </div>
 
-              {/* Suggested Categories */}
               <div>
                 <span style={{ fontSize: "0.85rem", color: "#6b7280", fontWeight: 600, display: "block", marginBottom: "8px" }}>
                   Suggested Categories:
@@ -719,7 +718,7 @@ export default function Explore() {
               </div>
             </div>
           ) : (
-            /* Product Cards Grid */
+
             <div
               className="marketplace-grid"
               style={{
@@ -930,7 +929,40 @@ export default function Explore() {
         </div>
       </div>
 
-      {auctionOpen && <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(15, 23, 42, .45)", display: "grid", placeItems: "center", padding: 16 }}><form onSubmit={startAuction} style={{ width: "min(520px, 100%)", background: "#fff", borderRadius: 18, padding: "1.4rem", boxShadow: "0 24px 70px rgba(15,23,42,.25)" }}><div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><div><span style={{ color: "#166534", fontSize: ".74rem", fontWeight: 800, textTransform: "uppercase" }}>Reverse bidding</span><h2 style={{ margin: "4px 0", color: "#14251a" }}>Request the best price</h2><p style={{ margin: 0, color: "#64748b", fontSize: ".84rem" }}>Up to five sellers of the same product will compete privately for your order.</p></div><button type="button" onClick={() => setAuctionOpen(false)} style={{ border: 0, background: "transparent", fontSize: "1.4rem", color: "#64748b" }}>×</button></div><div style={{ display: "grid", gap: 10, marginTop: 18 }}><label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>Your target price per {auctionSelection[0]?.unit || "unit"} (BDT)<input required type="number" min="1" step="0.01" value={auctionForm.target_price} onChange={(event) => setAuctionForm({ ...auctionForm, target_price: event.target.value })} placeholder="Example: 90" style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }} /><small style={{ color: "#64748b", fontWeight: 500 }}>Sellers will compete below this per-unit price. Estimated order target: BDT {((Number(auctionForm.target_price) || 0) * (Number(auctionForm.quantity) || 0)).toFixed(2)}.</small></label><label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>Quantity ({auctionSelection[0]?.unit || "units"})<input required type="number" min="0.01" step="0.01" value={auctionForm.quantity} onChange={(event) => setAuctionForm({ ...auctionForm, quantity: event.target.value })} style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }} /></label><label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>Bidding time<select value={auctionForm.duration_minutes} onChange={(event) => setAuctionForm({ ...auctionForm, duration_minutes: event.target.value })} style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }}><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label></div>{auctionMessage && <p role="alert" style={{ color: "#991b1b", background: "#fef2f2", padding: 9, borderRadius: 7, fontSize: ".82rem" }}>{auctionMessage}</p>}<button type="submit" style={{ width: "100%", marginTop: 16, border: 0, borderRadius: 9, background: "#174b35", color: "#fff", padding: 12, fontWeight: 800 }}>Start live bidding</button></form></div>}
+      {auctionOpen && (
+        <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(15, 23, 42, .45)", display: "grid", placeItems: "center", padding: 16 }}>
+          <form onSubmit={startAuction} style={{ width: "min(520px, 100%)", background: "#fff", borderRadius: 18, padding: "1.4rem", boxShadow: "0 24px 70px rgba(15,23,42,.25)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+              <div>
+                <span style={{ color: "#166534", fontSize: ".74rem", fontWeight: 800, textTransform: "uppercase" }}>Reverse bidding</span>
+                <h2 style={{ margin: "4px 0", color: "#14251a" }}>Request the best price</h2>
+                <p style={{ margin: 0, color: "#64748b", fontSize: ".84rem" }}>Choose 3 or 4 gardeners offering the same product. Their bids stay private until bidding ends.</p>
+              </div>
+              <button type="button" onClick={() => setAuctionOpen(false)} style={{ border: 0, background: "transparent", fontSize: "1.4rem", color: "#64748b" }}>×</button>
+            </div>
+            <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
+              <label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>
+                Maximum price per {auctionSelection[0]?.unit || "unit"} (BDT)
+                <input required type="number" min="0.01" max={lowestListingPrice || undefined} step="0.01" value={auctionForm.target_price} onChange={(event) => setAuctionForm({ ...auctionForm, target_price: event.target.value })} placeholder={`Up to ${lowestListingPrice || "the listing price"}`} style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }} />
+                <small style={{ color: "#64748b", fontWeight: 500 }}>Enter any positive amount at or below the lowest selected listing price. Gardener bids are unrestricted. Estimated order target: BDT {((Number(auctionForm.target_price) || 0) * (Number(auctionForm.quantity) || 0)).toFixed(2)}.</small>
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>
+                Quantity ({auctionSelection[0]?.unit || "units"})
+                <input required type="number" min="0.01" step="0.01" value={auctionForm.quantity} onChange={(event) => setAuctionForm({ ...auctionForm, quantity: event.target.value })} style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: ".8rem", fontWeight: 800, color: "#475569" }}>
+                Bidding time
+                <select value={auctionForm.duration_minutes} onChange={(event) => setAuctionForm({ ...auctionForm, duration_minutes: event.target.value })} style={{ border: "1px solid #d1d5db", borderRadius: 8, padding: 10 }}>
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                </select>
+              </label>
+            </div>
+            {auctionMessage && <p role="alert" style={{ color: "#991b1b", background: "#fef2f2", padding: 9, borderRadius: 7, fontSize: ".82rem" }}>{auctionMessage}</p>}
+            <button type="submit" style={{ width: "100%", marginTop: 16, border: 0, borderRadius: 9, background: "#174b35", color: "#fff", padding: 12, fontWeight: 800 }}>Start live bidding</button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

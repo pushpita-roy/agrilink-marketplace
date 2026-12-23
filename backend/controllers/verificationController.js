@@ -4,7 +4,6 @@ const writeActivityLog = require("../services/activityLog");
 
 const getUserId = (user) => user.userId || user.user_id || user.id;
 
-// 1. Submit Verification Request
 const submitVerification = async (req, res) => {
   const userId = getUserId(req.user);
   const { verification_type, document_path, notes } = req.body || {};
@@ -63,7 +62,6 @@ const submitVerification = async (req, res) => {
   }
 };
 
-// 2. Get current user's verifications
 const getMyVerifications = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -77,7 +75,6 @@ const getMyVerifications = async (req, res) => {
   }
 };
 
-// 3. Get public gardener verification badges
 const getGardenerBadges = async (req, res) => {
   try {
     const { gardener_id } = req.params;
@@ -95,7 +92,6 @@ const getGardenerBadges = async (req, res) => {
   }
 };
 
-// 4. Admin: View all pending verifications
 const getAdminVerifications = async (req, res) => {
   try {
     if (req.user.role !== "admin") {
@@ -115,7 +111,6 @@ const getAdminVerifications = async (req, res) => {
   }
 };
 
-// 5. Admin: Review and verify/reject
 const reviewVerification = async (req, res) => {
   const verificationId = Number(req.params.verification_id);
   const { status, notes } = req.body || {};

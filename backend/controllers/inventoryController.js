@@ -10,7 +10,6 @@ const getLowStockThreshold = async (executor = db) => {
   return Number.isFinite(threshold) && threshold >= 0 ? threshold : 3;
 };
 
-// 1. Get complete inventory for the logged-in gardener
 const getGardenerInventory = async (req, res) => {
   try {
     const gardenerId = getUserId(req.user);
@@ -31,7 +30,6 @@ const getGardenerInventory = async (req, res) => {
       [targetGardenerId]
     );
 
-    // Calculate inventory stats
     const totalListings = products.length;
     const activeListings = products.filter(p => p.availability === "available").length;
     const lowStockThreshold = await getLowStockThreshold();
@@ -96,7 +94,6 @@ const getAdminInventory = async (req, res) => {
   }
 };
 
-// 2. Adjust stock (Stock-in, Stock-out, Adjustment, Restocking)
 const adjustStock = async (req, res) => {
   let connection;
   try {
@@ -130,7 +127,6 @@ const adjustStock = async (req, res) => {
 
     const product = products[0];
 
-    // Authorization check
     if (product.gardener_user_id !== userId && req.user.role !== "admin") {
       await connection.rollback();
       return res.status(403).json({ success: false, message: "Unauthorized to adjust this product's inventory." });
@@ -152,7 +148,6 @@ const adjustStock = async (req, res) => {
       newQty = prevQty - numAmount;
       changeAmount = -numAmount;
     } else if (change_type === "adjustment") {
-      // Direct set to amount
       newQty = numAmount;
       changeAmount = newQty - prevQty;
     }
@@ -161,7 +156,6 @@ const adjustStock = async (req, res) => {
       return res.status(400).json({ success: false, message: "Stock cannot be adjusted below the quantity reserved for open orders." });
     }
 
-    // Determine availability status
     let updatedAvailability = product.availability;
     if (newQty <= reservedQty) {
       updatedAvailability = "unavailable";
@@ -169,13 +163,11 @@ const adjustStock = async (req, res) => {
       updatedAvailability = "available";
     }
 
-    // Update product record
     await connection.query(
       "UPDATE products SET quantity_available = ?, availability = ? WHERE product_id = ?",
       [newQty, updatedAvailability, numProductId]
     );
 
-    // Record inventory audit log
     await connection.query(
       `INSERT INTO inventory_logs
        (product_id, gardener_user_id, changed_by_user_id, quantity_before, quantity_after,
@@ -198,7 +190,6 @@ const adjustStock = async (req, res) => {
     const lowStockThreshold = await getLowStockThreshold(connection);
     await connection.commit();
 
-    // Socket.IO notifications
     broadcast("inventory:changed", {
       product_id: numProductId,
       quantity_available: newQty,
@@ -241,12 +232,11 @@ const adjustStock = async (req, res) => {
   }
 };
 
-// 3. Pause or Resume Product Listing
 const toggleListingStatus = async (req, res) => {
   try {
     const userId = getUserId(req.user);
     const { productId } = req.params;
-    const { action } = req.body; // 'pause' or 'resume'
+    const { action } = req.body;
 
     const [products] = await db.query(
       "SELECT * FROM products WHERE product_id = ?",
@@ -301,13 +291,11 @@ const toggleListingStatus = async (req, res) => {
   }
 };
 
-// 4. Get Inventory Logs (Audit trail)
 const getInventoryLogs = async (req, res) => {
   try {
     const userId = getUserId(req.user);
     const { productId } = req.params;
 
-    // Check ownership
     const [products] = await db.query(
       "SELECT * FROM products WHERE product_id = ?",
       [productId]

@@ -8,7 +8,6 @@ import MessageToastHost from "./components/MessageToastHost";
 import NotificationToastHost from "./components/NotificationToastHost";
 import AudioCallHost from "./components/AudioCallHost";
 
-// Public & Auth Pages
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import ProductDetails from "./pages/ProductDetails";
@@ -17,7 +16,6 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 
-// Buyer Pages
 import BuyerDashboard from "./pages/buyer/BuyerDashboard";
 import BuyerProfile from "./pages/buyer/BuyerProfile";
 import Cart from "./pages/buyer/cart";
@@ -27,7 +25,6 @@ import BuyerOffers from "./pages/buyer/BuyerOffers";
 import Wishlist from "./pages/buyer/Wishlist";
 import BuyerAuctions from "./pages/buyer/BuyerAuctions";
 
-// Gardener Pages
 import GardenerDashboard from "./pages/gardener/GardenerDashboard";
 import AddEditProduct from "./pages/gardener/AddEditProduct";
 import GardenerProfile from "./pages/gardener/GardenerProfile";
@@ -39,7 +36,6 @@ import GardenerEarnings from "./pages/gardener/GardenerEarnings";
 import GardenerPickupSlots from "./pages/gardener/GardenerPickupSlots";
 import GardenerAuctions from "./pages/gardener/GardenerAuctions";
 
-// Admin & Platform Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminProducts from "./pages/admin/AdminProducts";
@@ -52,11 +48,11 @@ import AdminReviews from "./pages/admin/AdminReviews";
 import AdminPlatformSettings from "./pages/admin/AdminPlatformSettings";
 import AdminProfile from "./pages/admin/AdminProfile";
 import AdminReports from "./pages/admin/AdminReports";
-import ChatbotPage from "./pages/shared/ChatbotPage";
 import WeatherTips from "./pages/shared/WeatherTips";
 import NotificationsPage from "./pages/shared/NotificationsPage";
 import Settings from "./pages/shared/settings";
 import ChatPage from "./pages/shared/ChatPage";
+import ChatbotPage from "./pages/shared/ChatbotPage";
 
 function ProtectedRoute({ roles, children }) {
   const { user, isAuthenticated } = useContext(AuthContext);
@@ -88,18 +84,15 @@ export default function App() {
       <AudioCallHost />
       <main style={{ flex: 1 }}>
         <Routes>
-          {/* Public Pages */}
           <Route path="/" element={user?.role === "admin" ? <Navigate to="/admin/dashboard" replace /> : <Home />} />
           <Route path="/explore" element={user?.role === "admin" ? <Navigate to="/admin/products" replace /> : <Explore />} />
           <Route path="/products/:id" element={user?.role === "admin" ? <Navigate to="/admin/products" replace /> : <ProductDetails />} />
           <Route path="/about" element={<About />} />
 
-          {/* Authentication Pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
-          {/* Buyer Module */}
           <Route path="/buyer/dashboard" element={<ProtectedRoute roles={["buyer"]}><BuyerDashboard /></ProtectedRoute>} />
           <Route path="/buyer/profile" element={<ProtectedRoute roles={["buyer"]}><BuyerProfile /></ProtectedRoute>} />
           <Route path="/cart" element={<ProtectedRoute roles={["buyer"]}><Cart /></ProtectedRoute>} />
@@ -110,7 +103,6 @@ export default function App() {
           <Route path="/buyer/wishlist" element={<ProtectedRoute roles={["buyer"]}><Wishlist /></ProtectedRoute>} />
           <Route path="/buyer/auctions" element={<ProtectedRoute roles={["buyer"]}><BuyerAuctions /></ProtectedRoute>} />
 
-          {/* Gardener Module */}
           <Route path="/gardener/dashboard" element={<ProtectedRoute roles={["gardener"]}><GardenerDashboard section="dashboard" /></ProtectedRoute>} />
           <Route path="/gardener/profile" element={<ProtectedRoute roles={["gardener"]}><GardenerProfile /></ProtectedRoute>} />
           <Route path="/gardener/products/new" element={<ProtectedRoute roles={["gardener"]}><AddEditProduct /></ProtectedRoute>} />
@@ -125,7 +117,6 @@ export default function App() {
           <Route path="/gardener/auctions" element={<ProtectedRoute roles={["gardener"]}><GardenerAuctions /></ProtectedRoute>} />
           <Route path="/gardeners/:id" element={user?.role === "admin" ? <Navigate to="/admin/users" replace /> : <GardenerPublicProfile />} />
 
-          {/* Admin Module */}
           <Route path="/admin/dashboard" element={<ProtectedRoute roles={["admin"]}><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/analytics" element={<ProtectedRoute roles={["admin"]}><Navigate to="/admin/dashboard" replace /></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute roles={["admin"]}><AdminUsers /></ProtectedRoute>} />
@@ -140,7 +131,6 @@ export default function App() {
           <Route path="/admin/profile" element={<ProtectedRoute roles={["admin"]}><AdminProfile /></ProtectedRoute>} />
           <Route path="/admin/settings" element={<ProtectedRoute roles={["admin"]}><AdminPlatformSettings /></ProtectedRoute>} />
 
-          {/* Additional Platform Pages */}
           <Route path="/chatbot" element={<ChatbotPage />} />
           <Route path="/weather" element={<ProtectedRoute roles={["gardener"]}><WeatherTips /></ProtectedRoute>} />
           <Route path="/notifications" element={<ProtectedRoute roles={["buyer", "gardener", "admin"]}><NotificationsPage /></ProtectedRoute>} />
@@ -151,7 +141,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!["admin", "gardener"].includes(user?.role) && <ChatbotWidget />}
+      {!['admin', 'gardener'].includes(user?.role) && <ChatbotWidget />}
       <Footer />
     </div>
   );

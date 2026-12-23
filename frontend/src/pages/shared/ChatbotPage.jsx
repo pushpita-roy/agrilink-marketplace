@@ -85,7 +85,6 @@ export default function ChatbotPage() {
 
   return (
     <div style={{ maxWidth: "1000px", margin: "2rem auto", padding: "0 1.5rem" }}>
-      {/* Title */}
       <div style={{ textAlign: "center", marginBottom: "2rem" }}>
         <div
           style={{
@@ -115,7 +114,6 @@ export default function ChatbotPage() {
           alignItems: "start",
         }}
       >
-        {/* Left: Quick FAQs & Guides */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div
             style={{
@@ -172,7 +170,6 @@ export default function ChatbotPage() {
           </div>
         </div>
 
-        {/* Right: Interactive Chat Interface */}
         <div
           style={{
             background: "#fff",
@@ -185,7 +182,6 @@ export default function ChatbotPage() {
             boxShadow: "0 4px 15px rgba(0,0,0,0.03)",
           }}
         >
-          {/* Header */}
           <div
             style={{
               background: "#1e7040",
@@ -203,7 +199,6 @@ export default function ChatbotPage() {
             </div>
           </div>
 
-          {/* Messages Body */}
           <div
             style={{
               flex: 1,
@@ -268,7 +263,6 @@ export default function ChatbotPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Chat Input Form */}
           <form
             onSubmit={(e) => {
               e.preventDefault();

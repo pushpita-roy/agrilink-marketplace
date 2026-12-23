@@ -23,7 +23,6 @@ export default function Cart() {
 
   const [paymentMethod, setPaymentMethod] = useState("cash_on_pickup");
 
-  // Coupon State (Step 12)
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState("");
@@ -33,7 +32,6 @@ export default function Cart() {
   const { setCartCount, setCartRemovalAlert } = useRealtime() || {};
   const navigate = useNavigate();
 
-  // Load cart items from database
   const loadCart = useCallback(async () => {
     if (!isAuthenticated) {
       setCartItems([]);
@@ -74,7 +72,6 @@ export default function Cart() {
   const discountAmount = appliedCoupon ? Number(appliedCoupon.calculated_discount || 0) : 0;
   const grandTotal = Math.max(0, subtotal - discountAmount);
 
-  // Update item quantity (+ or -)
   const handleUpdateQuantity = async (cartItemId, newQty) => {
     try {
       const res = await axiosClient.put(`/orders/cart/${cartItemId}`, {
@@ -97,7 +94,6 @@ export default function Cart() {
     }
   };
 
-  // Validate coupon
   const handleApplyCoupon = async (e) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
@@ -244,7 +240,6 @@ export default function Cart() {
             alignItems: "start",
           }}
         >
-          {/* Left: Cart Items List */}
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             {cartItems.map((item) => (
               <div
@@ -277,7 +272,6 @@ export default function Cart() {
                   </div>
                 </div>
 
-                {/* Quantity Controls & Total */}
                 <div className="shopping-cart-item-controls" style={{ display: "flex", alignItems: "center", gap: "1.5rem" }}>
                   <div
                     style={{
@@ -344,7 +338,6 @@ export default function Cart() {
             ))}
           </div>
 
-          {/* Right: Checkout & Order Summary */}
           <div
             style={{
               background: "#fff",
@@ -411,7 +404,6 @@ export default function Cart() {
               </select>
             </div>
 
-            {/* Coupon Code Input (Step 12) */}
             <div style={{ marginBottom: "1.25rem" }}>
               <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "#374151", marginBottom: "6px" }}>
                 Have a Promo Code?
@@ -462,7 +454,6 @@ export default function Cart() {
               )}
             </div>
 
-            {/* Price breakdown */}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginBottom: "1.25rem", borderTop: "1px solid #f3f4f6", paddingTop: "0.75rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", color: "#6b7280" }}>
                 <span>Subtotal ({cartItems.length} items):</span>
@@ -494,7 +485,6 @@ export default function Cart() {
               </div>
             </div>
 
-            {/* Order Notes */}
             <div style={{ marginBottom: "1.5rem" }}>
               <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "#374151", marginBottom: "6px" }}>
                 📝 Order Notes for Grower (Optional)
@@ -508,7 +498,6 @@ export default function Cart() {
               />
             </div>
 
-            {/* Checkout Confirmation Button */}
             <button
               onClick={handleCheckout}
               disabled={placingOrder}

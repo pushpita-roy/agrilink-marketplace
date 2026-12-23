@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import InstallAppButton from "./InstallAppButton";
 
-/* ─── Colour tokens ─── */
 const C = {
   green:   "#28714d",
   greenDk: "#174b35",
@@ -29,7 +28,6 @@ const C = {
   red:     "#dc2626",
 };
 
-/* ─── Per‑role nav config ─── */
 const NAV = {
   buyer: [
     { to: "/buyer/dashboard",  label: "Dashboard",   icon: <LayoutDashboard size={15} /> },
@@ -40,7 +38,7 @@ const NAV = {
     { to: "/buyer/auctions",   label: "Live Bids",    icon: <TrendingUp size={15} />      },
     { to: "/buyer/wishlist",   label: "Wishlist",     icon: <Heart size={15} />          },
     { to: "/messages",         label: "Messages",     icon: <MessageCircle size={15} />  },
-    { to: "/notifications",    label: "Notifications",icon: null /* badge icon */        },
+    { to: "/notifications",    label: "Notifications",icon: null         },
     { to: "/buyer/profile",    label: "Profile",      icon: <User size={15} />           },
   ],
   gardener: [
@@ -75,7 +73,6 @@ const NAV = {
   ],
 };
 
-/* ─── Helper: active link style ─── */
 function navLink(isActive, role) {
   const activeColors = role === "admin"
     ? { color: "#92400e", background: "#fef3c7" }
@@ -96,7 +93,6 @@ function navLink(isActive, role) {
   };
 }
 
-/* ─── Single nav item ─── */
 function NavItem({ to, label, icon, unreadCount, cartCount, role }) {
   const location = useLocation();
   const isActive = location.pathname === to || (to !== "/" && location.pathname.startsWith(to));
@@ -127,9 +123,6 @@ function NavItem({ to, label, icon, unreadCount, cartCount, role }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════
-   MAIN NAVBAR
-═══════════════════════════════════════════════════════ */
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -142,7 +135,6 @@ export default function Navbar() {
   const dropRef = useRef(null);
   const navLinksRef = useRef(null);
 
-  /* Fetch notification badge count */
   useEffect(() => {
     if (!isAuthenticated) return;
     axiosClient.get("/notifications")
@@ -156,7 +148,6 @@ export default function Navbar() {
       .catch(() => {});
   }, [isAuthenticated, location.pathname, realtime]);
 
-  /* Close dropdown on outside click */
   useEffect(() => {
     const handler = (e) => {
       if (dropRef.current && !dropRef.current.contains(e.target)) setDropdownOpen(false);
@@ -165,7 +156,6 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  /* Close mobile menu on route change */
   useEffect(() => {
     const timeout = window.setTimeout(() => setMobileOpen(false), 0);
     return () => window.clearTimeout(timeout);
@@ -199,14 +189,12 @@ export default function Navbar() {
     admin: "Admin Dashboard",
   }[user?.role];
 
-  /* role badge colour */
   const roleBadge = {
     admin:    { bg: C.amberLt, color: C.amber,   label: "Admin"    },
     gardener: { bg: C.greenLt, color: C.green,   label: "Gardener" },
     buyer:    { bg: C.gray100, color: C.gray700,  label: "Buyer"    },
   }[user?.role] || {};
 
-  /* ── Shared styles ── */
   const headerStyle = {
     background: C.white,
     borderBottom: `1px solid ${C.gray100}`,
@@ -231,7 +219,6 @@ export default function Navbar() {
       <header style={headerStyle}>
         <div style={innerStyle}>
 
-          {/* ── Brand ── */}
           <Link to={user?.role === "admin" ? "/admin/dashboard" : "/"} aria-label="AgriLink home" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}>
             <img
               src="/agrilink-logo.png"
@@ -240,7 +227,6 @@ export default function Navbar() {
             />
           </Link>
 
-          {/* ── Desktop nav ── */}
           <nav className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1, minWidth: 0, justifyContent: "flex-end", overflow: "visible" }}>
             {user?.role === "admin" && (
               <button type="button" className="desktop-nav-scroll-button" aria-label="Scroll navigation left" title="Scroll navigation left" onClick={() => scrollNavigation(-1)}>
@@ -249,7 +235,6 @@ export default function Navbar() {
             )}
             <div className="desktop-nav-links" ref={navLinksRef} style={{ display: "flex", alignItems: "center", gap: "2px", flex: 1, minWidth: 0, justifyContent: "flex-start", overflowX: "auto", overflowY: "visible" }}>
 
-            {/* Guest: public links */}
             {!isAuthenticated && (
               <>
                 <Link to="/explore" style={navLink(location.pathname === "/explore", user?.role)}>Explore Market</Link>
@@ -257,7 +242,6 @@ export default function Navbar() {
               </>
             )}
 
-            {/* Authenticated: role-specific nav items */}
             {isAuthenticated && items.map(item => (
               <NavItem key={item.to} to={item.to} label={item.label} icon={item.icon} unreadCount={displayCount} cartCount={cartCount} role={user?.role} />
             ))}
@@ -276,7 +260,6 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* User avatar / profile dropdown */}
             {isAuthenticated && (
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
                 <InstallAppButton />
@@ -316,7 +299,6 @@ export default function Navbar() {
                     boxShadow: "0 8px 24px rgba(0,0,0,0.12)", zIndex: 300,
                     overflow: "hidden",
                   }} id="account-menu" role="menu" aria-label="Account menu">
-                    {/* User info header */}
                     <div style={{ padding: "12px 16px", borderBottom: `1px solid ${C.gray100}` }}>
                       <div style={{ fontSize: "0.9rem", fontWeight: 700, color: C.gray900, marginBottom: "4px" }}>
                         {user?.full_name || user?.fullName || "User"}
@@ -326,7 +308,6 @@ export default function Navbar() {
                       </span>
                     </div>
 
-                    {/* Profile / Settings links */}
                     <div style={{ padding: "6px" }}>
                       {dashboardPath && (
                         <DropLink
@@ -375,7 +356,6 @@ export default function Navbar() {
             )}
           </nav>
 
-          {/* ── Mobile hamburger ── */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             style={{ display: "none", background: "none", border: "none", cursor: "pointer", color: C.gray700, padding: "4px" }}
@@ -412,7 +392,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* ── Mobile slide-down menu ── */}
       {mobileOpen && (
         <div className="mobile-menu" style={{
           position: "fixed", top: "72px", left: 0, right: 0, bottom: 0,
@@ -455,7 +434,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Responsive hide/show */}
       <style>{`
         @media (max-width: 768px) {
           .mobile-menu-btn { display: flex !important; }
@@ -485,7 +463,6 @@ export default function Navbar() {
   );
 }
 
-/* ─── Dropdown link item ─── */
 function DropLink({ to, icon, label, role, onClick }) {
   const location = useLocation();
   const isActive = location.pathname.startsWith(to);
@@ -496,7 +473,6 @@ function DropLink({ to, icon, label, role, onClick }) {
   );
 }
 
-/* ─── Mobile menu link ─── */
 function MobileLink({ to, label, icon, badge }) {
   const location = useLocation();
   const isActive = location.pathname === to || (to !== "/" && location.pathname.startsWith(to));

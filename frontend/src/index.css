@@ -22,6 +22,27 @@
   --color-border: #e4e9e3;
   --color-surface: #fff;
   --shadow-card: 0 12px 32px rgb(23 37 28 / 5%);
+  --color-terracotta: #a64b2a;
+  --color-paper: #fbf8f1;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+body {
+  background: var(--color-paper);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+button, a, input, select, textarea {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+::selection {
+  color: #fff;
+  background: var(--color-forest);
 }
 
 html {

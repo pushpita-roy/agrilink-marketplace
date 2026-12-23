@@ -248,7 +248,7 @@ before(async () => {
 after(async () => {
   for (const client of socketClients) client.disconnect();
   for (const uploadedFile of uploadedTestFiles) {
-    try { fs.unlinkSync(uploadedFile); } catch { /* the isolated test file may already be gone */ }
+    try { fs.unlinkSync(uploadedFile); } catch {}
   }
   if (socketServer) await new Promise((resolve) => socketServer.close(resolve));
   if (server) {

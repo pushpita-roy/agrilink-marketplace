@@ -423,9 +423,16 @@ async function ensureCoupon(connection) {
 }
 
 async function ensureReverseAuctionFixture(connection, ids, productIds, productDefinitions) {
-  const firstProduct = productDefinitions.find((product) => product.key === "tomatoes");
-  const secondProduct = productDefinitions.find((product) => product.key === "tomatoesTwo");
-  if (!firstProduct || !secondProduct || !productIds.tomatoes || !productIds.tomatoesTwo) return;
+  const selectedProducts = [];
+  const seenGardeners = new Set();
+  for (const product of productDefinitions.filter((entry) => entry.name === "Rooftop Deshi Tomatoes" && entry.unit === "kg")) {
+    if (!productIds[product.key] || seenGardeners.has(Number(product.gardenerId))) continue;
+    seenGardeners.add(Number(product.gardenerId));
+    selectedProducts.push(product);
+    if (selectedProducts.length === 4) break;
+  }
+  if (selectedProducts.length < 3) return;
+  const targetPrice = Math.min(...selectedProducts.map((product) => Number(product.price)));
 
   const [existingRows] = await connection.query(
     "SELECT auction_id FROM reverse_auctions WHERE buyer_user_id = ? AND status = 'active' ORDER BY auction_id DESC LIMIT 1",
@@ -435,27 +442,32 @@ async function ensureReverseAuctionFixture(connection, ids, productIds, productD
   if (!auctionId) {
     const [result] = await connection.query(
       `INSERT INTO reverse_auctions (buyer_user_id, target_price, requested_quantity, duration_minutes, starts_at, ends_at)
-       VALUES (?, 160, 2, 30, NOW(), DATE_ADD(NOW(), INTERVAL 30 MINUTE))`,
-      [ids.buyer],
+       VALUES (?, ?, 2, 30, NOW(), DATE_ADD(NOW(), INTERVAL 30 MINUTE))`,
+      [ids.buyer, targetPrice],
     );
     auctionId = result.insertId;
+  }
+  await connection.query("UPDATE reverse_auctions SET target_price = ? WHERE auction_id = ?", [targetPrice, auctionId]);
+  for (const product of selectedProducts) {
     await connection.query(
-      `INSERT INTO reverse_auction_sellers (auction_id, product_id, gardener_user_id, listing_price)
-       VALUES (?, ?, ?, ?), (?, ?, ?, ?)`,
-      [auctionId, productIds.tomatoes, ids.gardener, firstProduct.price,
-        auctionId, productIds.tomatoesTwo, ids.gardenerTwo, secondProduct.price],
+      "INSERT IGNORE INTO reverse_auction_sellers (auction_id, product_id, gardener_user_id, listing_price) VALUES (?, ?, ?, ?)",
+      [auctionId, productIds[product.key], product.gardenerId, product.price],
     );
   }
 
   const [bidRows] = await connection.query(
-    "SELECT bid_id FROM reverse_auction_bids WHERE auction_id = ? LIMIT 1",
+    "SELECT product_id FROM reverse_auction_bids WHERE auction_id = ?",
     [auctionId],
   );
-  if (!bidRows.length) {
+  const existingBidProducts = new Set(bidRows.map((row) => Number(row.product_id)));
+  const sampleBids = [82, 84, 86, 88];
+  for (let index = 0; index < selectedProducts.length; index += 1) {
+    const product = selectedProducts[index];
+    if (existingBidProducts.has(Number(productIds[product.key]))) continue;
     await connection.query(
       `INSERT INTO reverse_auction_bids (auction_id, product_id, gardener_user_id, bid_price, requested_quantity)
-       VALUES (?, ?, ?, 82, 2), (?, ?, ?, 84, 2)`,
-      [auctionId, productIds.tomatoes, ids.gardener, auctionId, productIds.tomatoesTwo, ids.gardenerTwo],
+       VALUES (?, ?, ?, ?, 2)`,
+      [auctionId, productIds[product.key], product.gardenerId, sampleBids[index]],
     );
   }
   return auctionId;
@@ -1537,8 +1549,8 @@ async function seedLocalData() {
     if (readyPickupCode) console.log(`  Pickup code for ${orderSpecs.find((item) => item.key === "ready").orderNumber}: ${readyPickupCode}`);
     console.log(`Seeded ${productDefinitions.length} repeatable local product listings across five active rooftop growers, including ${supplementalProductCatalog.length} additional produce and plant listings.`);
     console.log(`Seeded ${allOrderSpecs.length} repeatable order fixtures including ${allOrderSpecs.filter((spec) => spec.key.startsWith("history")).length} historical completed sales records.`);
-    console.log(`Live reverse-auction fixture: #${reverseAuctionId || "not created"} compares two Rooftop Deshi Tomatoes listings with sample bids of BDT 82 and BDT 84 per kg.`);
-    console.log("Explore includes five Rooftop Deshi Tomatoes sellers for multi-grower bidding tests.");
+    console.log(`Live reverse-auction fixture: #${reverseAuctionId || "not created"} compares four Rooftop Deshi Tomatoes listings with sample bids from BDT 82 to BDT 88 per kg.`);
+    console.log("Explore includes five Rooftop Deshi Tomatoes sellers for multi-grower bidding tests; live requests invite four.");
     console.log("Coverage includes local account states, seasonal listings, bargaining, pickup workflows, payment states, reviews, disputes, reports, settlements, expenses, and monthly financial analytics.");
     console.log("Run this command again to refresh fixtures; existing order workflow states and user-uploaded profile photos are preserved.");
   } catch (error) {

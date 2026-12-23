@@ -178,7 +178,6 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("analytics");
   const { socket } = useRealtime() || {};
 
-  // Standard Admin Tables State
   const [users, setUsers] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -186,7 +185,6 @@ export default function AdminDashboard() {
   const [verifications, setVerifications] = useState([]);
   const [coupons, setCoupons] = useState([]);
 
-  // Analytics State (Step 3)
   const [timeFilter, setTimeFilter] = useState("30days");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
@@ -196,10 +194,8 @@ export default function AdminDashboard() {
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportError, setExportError] = useState("");
 
-  // Dispute Resolution State (Step 9)
   const [resolveModal, setResolveModal] = useState({ open: false, dispute: null, status: "resolved", resolution: "", refundAmount: "" });
 
-  // Coupon Creation State (Step 12)
   const [newCoupon, setNewCoupon] = useState({
     coupon_code: "",
     discount_type: "percentage",
@@ -208,7 +204,6 @@ export default function AdminDashboard() {
     max_discount_amount: "100",
   });
 
-  // Fetch all admin data
   const fetchAdminData = useCallback(async () => {
     try {
       const [uRes, pRes, oRes, dispRes, vRes, cpRes] = await Promise.all([
@@ -231,7 +226,6 @@ export default function AdminDashboard() {
     }
   }, []);
 
-  // Fetch real analytics data with scoped time filter (Step 3)
   const fetchAnalytics = useCallback(async () => {
     setAnalyticsLoading(true);
     try {
@@ -285,7 +279,6 @@ export default function AdminDashboard() {
     };
   }, [fetchAdminData, fetchAnalytics, socket]);
 
-  // CSV Export (Step 3)
   const handleExportCSV = async () => {
     setExportingCsv(true);
     setExportError("");
@@ -311,7 +304,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // User status toggle
   const handleToggleUserStatus = async (userId, currentStatus) => {
     const nextStatus = currentStatus === "active" ? "suspended" : "active";
     try {
@@ -324,7 +316,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Product moderation
   const handleModerateProduct = async (productId) => {
     if (!window.confirm("Remove this produce listing from the marketplace?")) return;
     try {
@@ -337,7 +328,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Dispute resolution (Step 9)
   const handleResolveDispute = async (e) => {
     e.preventDefault();
     if (!resolveModal.dispute) return;
@@ -358,7 +348,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Review Verification (Step 10)
   const handleReviewVerification = async (verificationId, status) => {
     try {
       const res = await axiosClient.put(`/verifications/${verificationId}/review`, { status });
@@ -371,7 +360,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Create coupon (Step 12)
   const handleCreateCoupon = async (e) => {
     e.preventDefault();
     try {
@@ -388,7 +376,6 @@ export default function AdminDashboard() {
 
   return (
     <div style={{ maxWidth: "1350px", margin: "2rem auto", padding: "0 1.5rem" }}>
-      {/* Title Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div style={{ background: "#1e7040", color: "#fff", padding: "12px", borderRadius: "14px", display: "flex" }}>
@@ -404,7 +391,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Global Quick Action Bar */}
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button
             onClick={handleExportCSV}
@@ -447,7 +433,6 @@ export default function AdminDashboard() {
         {exportError && <p role="alert" style={{ color: "#991b1b", background: "#fef2f2", borderRadius: 8, padding: 10 }}>{exportError}</p>}
       </div>
 
-      {/* Navigation Tabs */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "1.75rem", overflowX: "auto", paddingBottom: "6px" }}>
         {[
           { key: "analytics", label: "Analytics & BI", icon: BarChart3 },
@@ -490,7 +475,6 @@ export default function AdminDashboard() {
 
       {activeTab === "finance" && <AdminFinance />}
 
-      {/* TAB 1: ANALYTICS & BUSINESS INTELLIGENCE (STEP 3) */}
       {activeTab === "analytics" && (
         <div>
           <div style={{ marginBottom: "1rem" }}>
@@ -498,7 +482,6 @@ export default function AdminDashboard() {
             <h2 style={{ margin: "4px 0 0", color: "#14251a", fontSize: "1.45rem" }}>What is selling, where, and how fast?</h2>
             <p style={{ margin: "4px 0 0", color: "#6b7a70", fontSize: ".85rem" }}>Track completed trade value, order health, demand, and seller performance. Product prices are supporting context—not the headline.</p>
           </div>
-          {/* Time Filter Bar */}
           <div
             style={{
               background: "#fff",
@@ -569,7 +552,6 @@ export default function AdminDashboard() {
             <p style={{ textAlign: "center", padding: "4rem", color: "#6b7280" }}>Loading real database metrics...</p>
           ) : (
             <>
-              {/* Daily / Monthly Metric Cards with Growth vs Previous Period */}
               <div
                 style={{
                   display: "grid",
@@ -653,7 +635,6 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* 10 INTERACTIVE VISUAL CHARTS (STEP 3) */}
               {analyticsCharts && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
                   <RevenueTrendChart rows={analyticsCharts.revenueTimeline} />
@@ -666,7 +647,6 @@ export default function AdminDashboard() {
 
                   <RankedBars title="Category performance" subtitle="Revenue mix by produce category" rows={analyticsCharts.categoryPerformance} labelKey="category" valueKey="total_revenue" color="#7a52b3" icon={BarChart3} />
 
-                  {/* Chart 6: Neighborhood Sales Comparison */}
                   <div style={{ background: "#fff", padding: "1.5rem", borderRadius: "14px", border: "1px solid #e5e7eb" }}>
                     <h3 style={{ margin: "0 0 1rem", fontSize: "1.05rem", fontWeight: 800, color: "#111827" }}>
                       6. Neighborhood Sales Comparison
@@ -681,7 +661,6 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Chart 7: Monthly Sales Trend (12 Months) */}
                   <div style={analyticsPanel}>
                     <h3 style={{ margin: "0 0 1rem", fontSize: "1.05rem", fontWeight: 800, color: "#111827" }}>
                       Monthly sales pulse
@@ -705,7 +684,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 2: ORDER MONITORING (STEP 6) */}
       {activeTab === "orders" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>All Platform Orders</h2>
@@ -744,7 +722,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 4: DISPUTES & RESOLUTION (STEP 9) */}
       {activeTab === "disputes" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>Dispute Complaints & Mediation</h2>
@@ -778,7 +755,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 5: USER TRUST VERIFICATIONS (STEP 10) */}
       {activeTab === "verifications" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>Grower Rooftop & ID Verifications</h2>
@@ -830,12 +806,10 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 6: PROMOTIONS & COUPONS (STEP 12) */}
       {activeTab === "coupons" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>Promotion & Growth Coupons</h2>
 
-          {/* Create Coupon Form */}
           <form onSubmit={handleCreateCoupon} style={{ background: "#f8fafc", padding: "1.25rem", borderRadius: "10px", border: "1px solid #e2e8f0", marginBottom: "1.5rem" }}>
             <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 700 }}>Create New Promo Code</h4>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px", marginBottom: "1rem" }}>
@@ -881,7 +855,6 @@ export default function AdminDashboard() {
             </button>
           </form>
 
-          {/* Coupons List */}
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
               <thead>
@@ -915,7 +888,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 7: PRODUCT MODERATION */}
       {activeTab === "products" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>Produce Listings Moderation</h2>
@@ -955,7 +927,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 8: USER MANAGEMENT */}
       {activeTab === "users" && (
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.5rem" }}>
           <h2 style={{ fontSize: "1.3rem", fontWeight: 800, marginBottom: "1rem" }}>User Accounts</h2>
@@ -997,7 +968,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Resolve Dispute Modal (Step 9) */}
       {resolveModal.open && resolveModal.dispute && (
         <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "1rem" }}>
           <div style={{ background: "#fff", borderRadius: "14px", maxWidth: "480px", width: "100%", padding: "2rem" }}>

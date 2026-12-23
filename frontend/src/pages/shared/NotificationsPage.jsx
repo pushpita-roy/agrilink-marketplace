@@ -20,7 +20,7 @@ export default function NotificationsPage() {
   const { socket } = realtime;
 
   const [notifications, setNotifications] = useState([]);
-  const [filter, setFilter] = useState("all"); // 'all' or 'unread'
+  const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
   const fetchNotifications = async () => {
@@ -110,7 +110,6 @@ export default function NotificationsPage() {
 
   return (
     <div style={{ maxWidth: "800px", margin: "2.5rem auto", padding: "0 1.5rem" }}>
-      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -164,7 +163,6 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {/* Filter Tabs */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "1.5rem" }}>
         <button
           onClick={() => setFilter("all")}
@@ -198,7 +196,6 @@ export default function NotificationsPage() {
         </button>
       </div>
 
-      {/* Notifications List */}
       {loading ? (
         <p style={{ textAlign: "center", color: "#6b7280", padding: "3rem" }}>Loading alerts...</p>
       ) : filtered.length === 0 ? (

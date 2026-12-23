@@ -27,31 +27,26 @@ export default function BuyerDashboard() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Counteroffer modal state
   const [counterModal, setCounterModal] = useState({ open: false, negotiation: null, price: "", note: "" });
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     try {
-      // 1. Fetch buyer orders
       const ordersRes = await axiosClient.get("/orders/buyer");
       if (ordersRes.data.success) {
         setOrders(ordersRes.data.data);
       }
 
-      // 2. Fetch negotiations
       const negRes = await axiosClient.get("/negotiations/buyer");
       if (negRes.data.success) {
         setNegotiations(negRes.data.data);
       }
 
-      // 3. Fetch profile & preferences
       const profileRes = await axiosClient.get("/users/buyer-profile");
       if (profileRes.data.success) {
         setProfile(profileRes.data);
       }
 
-      // 4. Fetch recommended harvests
       const productsRes = await axiosClient.get("/products");
       if (productsRes.data.success) {
         setRecommended(productsRes.data.data.slice(0, 4));
@@ -68,7 +63,6 @@ export default function BuyerDashboard() {
     return () => window.clearTimeout(timeout);
   }, [fetchDashboardData]);
 
-  // Real-time socket events for negotiations and orders
   useEffect(() => {
     if (!socket) return;
     const handleNegUpdate = () => {
@@ -95,7 +89,6 @@ export default function BuyerDashboard() {
     };
   }, [socket]);
 
-  // Quick stats
   const totalOrders = orders.length;
   const pendingOrders = orders.filter(
     (o) => o.order_status === "pending" || o.order_status === "accepted" || o.order_status === "ready_for_pickup"
@@ -122,7 +115,6 @@ export default function BuyerDashboard() {
     }
   };
 
-  // Negotiation actions
   const handleNegotiationAction = async (negotiationId, action, counterPrice, note) => {
     try {
       const res = await axiosClient.post(`/negotiations/${negotiationId}/respond`, {
@@ -138,7 +130,6 @@ export default function BuyerDashboard() {
     }
   };
 
-  // Convert accepted negotiation to order directly
   const handleConvertToOrder = async (negotiationId) => {
     if (!window.confirm("Confirm purchase and generate an order at this agreed price?")) return;
     try {
@@ -156,7 +147,6 @@ export default function BuyerDashboard() {
 
   return (
     <div style={{ maxWidth: "1200px", margin: "2rem auto", padding: "0 1.5rem" }}>
-      {/* Welcome Banner */}
       <div
         style={{
           background: "linear-gradient(135deg, #1e7040 0%, #155724 100%)",
@@ -233,7 +223,6 @@ export default function BuyerDashboard() {
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div
         style={{
           display: "grid",
@@ -279,7 +268,6 @@ export default function BuyerDashboard() {
         </div>
       </div>
 
-      {/* Active Negotiations & Smart Bidding Section */}
       <div
         style={{
           background: "#fff",
@@ -372,7 +360,6 @@ export default function BuyerDashboard() {
                     </div>
                   </div>
 
-                  {/* Actions based on negotiation status */}
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                     {neg.status === "countered" && (
                       <>
@@ -479,7 +466,6 @@ export default function BuyerDashboard() {
         )}
       </div>
 
-      {/* Main Grid: Recent Orders & Quick Links */}
       <div
         className="buyer-dashboard-main-grid"
         style={{
@@ -489,7 +475,6 @@ export default function BuyerDashboard() {
           marginBottom: "3rem",
         }}
       >
-        {/* Left: Recent Orders */}
         <div
           style={{
             background: "#fff",
@@ -639,9 +624,7 @@ export default function BuyerDashboard() {
           )}
         </div>
 
-        {/* Right: Quick Links & Account Overview */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          {/* Quick Links */}
           <div
             style={{
               background: "#fff",
@@ -725,7 +708,6 @@ export default function BuyerDashboard() {
             </div>
           </div>
 
-          {/* Account Overview */}
           <div
             style={{
               background: "#fff",
@@ -768,7 +750,6 @@ export default function BuyerDashboard() {
         </div>
       </div>
 
-      {/* Recommended Produce Section */}
       <div style={{ marginBottom: "2rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
           <div>
@@ -870,7 +851,6 @@ export default function BuyerDashboard() {
         </div>
       </div>
 
-      {/* Counteroffer Modal */}
       {counterModal.open && counterModal.negotiation && (
         <div
           style={{

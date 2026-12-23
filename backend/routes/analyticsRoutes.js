@@ -5,7 +5,6 @@ const gardenerAnalyticsController = require("../controllers/gardenerAnalyticsCon
 const authMiddleware = require("../middleware/authMiddleware");
 const requireRole = require("../middleware/requireRole");
 
-// Admin only middleware check
 router.use(authMiddleware);
 
 router.get("/gardener-stats", requireRole("gardener"), gardenerAnalyticsController.getGardenerStats);

@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const writeActivityLog = require("../services/activityLog");
 
-// ── Validation Helpers ────────────────────────────────────────────────────────
 const ALLOWED_EMAIL_DOMAINS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com"];
 
 function validatePassword(password) {
@@ -41,7 +40,7 @@ function validateEmailDomain(email) {
 }
 
 function validateContactNumber(phone) {
-  if (!phone) return null; // optional
+  if (!phone) return null;
   const phoneRegex = /^\+880\s1[3-9]\d{8}$/;
   if (!phoneRegex.test(phone.trim())) {
     return "Contact Number must be in the format +880 1[3-9]XXXXXXXX (e.g. +880 1712345678).";
@@ -61,19 +60,16 @@ const register = async (req, res) => {
       });
     }
 
-    // 1. Validate email domain
     const emailErr = validateEmailDomain(email);
     if (emailErr) {
       return res.status(400).json({ success: false, message: emailErr });
     }
 
-    // 2. Validate strong password
     const passwordErr = validatePassword(password);
     if (passwordErr) {
       return res.status(400).json({ success: false, message: passwordErr });
     }
 
-    // 3. Validate contact number if supplied
     if (phone) {
       const phoneErr = validateContactNumber(phone);
       if (phoneErr) {
@@ -85,7 +81,6 @@ const register = async (req, res) => {
     const cleanEmail = email.toLowerCase().trim();
     const cleanUsername = username ? username.toLowerCase().trim() : cleanEmail.split("@")[0] + "_" + Math.floor(1000 + Math.random() * 9000);
 
-    // Check if email already registered
     const [existingEmail] = await db.query(
       "SELECT user_id FROM users WHERE email = ?",
       [cleanEmail]
@@ -98,7 +93,6 @@ const register = async (req, res) => {
       });
     }
 
-    // Check if username taken
     const [existingUsername] = await db.query(
       "SELECT user_id FROM users WHERE username = ?",
       [cleanUsername]
@@ -109,11 +103,9 @@ const register = async (req, res) => {
       finalUsername = cleanUsername + "_" + Math.floor(1000 + Math.random() * 9000);
     }
 
-    // Hash password
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Insert into users table
     const [result] = await db.query(
       `INSERT INTO users (full_name, username, email, password_hash, role, account_status)
        VALUES (?, ?, ?, ?, ?, 'active')`,
@@ -122,7 +114,6 @@ const register = async (req, res) => {
 
     const newUserId = result.insertId;
 
-    // Create role-specific profile
     if (assignedRole === "gardener") {
       await db.query(
         `INSERT INTO gardener_profiles (user_id, phone, general_area, pickup_information, latitude, longitude, gardening_bio)
@@ -142,7 +133,6 @@ const register = async (req, res) => {
       );
     }
 
-    // Create a welcome notification
     await db.query(
       `INSERT INTO notifications (user_id, title, message, notification_type)
        VALUES (?, 'Welcome to AgriLink!', 'Your account has been created successfully. Welcome to zero food-mile urban gardening!', 'account')`,
@@ -238,7 +228,6 @@ const login = async (req, res) => {
   }
 };
 
-// Forgot Password - Initiate Reset
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -262,13 +251,10 @@ const forgotPassword = async (req, res) => {
     }
 
     const user = users[0];
-    // Generate secure random reset token
     const rawToken = crypto.randomBytes(24).toString("hex");
 
-    // Invalidate old active tokens for this user
     await db.query("DELETE FROM password_reset_tokens WHERE user_id = ?", [user.user_id]);
 
-    // Insert new token valid for 1 hour
     await db.query(
       `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
        VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))`,
@@ -289,7 +275,6 @@ const forgotPassword = async (req, res) => {
   }
 };
 
-// Reset Password - Verify Token & Update Password
 const resetPassword = async (req, res) => {
   const { token, new_password, confirm_password } = req.body || {};
   if (!token || typeof token !== "string" || !new_password) {
@@ -327,13 +312,10 @@ const resetPassword = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(new_password, salt);
 
-    // Update user password
     await connection.query("UPDATE users SET password_hash = ? WHERE user_id = ?", [passwordHash, record.user_id]);
 
-    // Mark token as used
     await connection.query("UPDATE password_reset_tokens SET used_at = NOW() WHERE reset_id = ?", [record.reset_id]);
 
-    // Create notification
     await connection.query(
       `INSERT INTO notifications (user_id, title, message, notification_type)
        VALUES (?, 'Password Changed', 'Your password was successfully updated.', 'account')`,

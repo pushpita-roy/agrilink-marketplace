@@ -44,7 +44,7 @@ async function hasValidImageSignature(file) {
 
 async function removePrivateChatImage(filename) {
   if (!filename) return;
-  try { await fs.promises.unlink(path.join(privateChatMediaDirectory, path.basename(filename))); } catch { /* ignore missing files */ }
+  try { await fs.promises.unlink(path.join(privateChatMediaDirectory, path.basename(filename))); } catch {}
 }
 
 function formatMessage(row) {
@@ -52,7 +52,6 @@ function formatMessage(row) {
   return { ...message, attachment_url: attachmentPath ? `/chat/media/${message.message_id}` : null };
 }
 
-// Return eligible buyer/gardener contacts so a user can start the first message thread.
 const getContacts = async (req, res) => {
   try {
     const currentUserId = getUserId(req.user);
@@ -90,7 +89,6 @@ const getContacts = async (req, res) => {
   }
 };
 
-// 1. Get recent conversations list
 const getConversations = async (req, res) => {
   try {
     const currentUserId = getUserId(req.user);
@@ -150,7 +148,6 @@ const getConversations = async (req, res) => {
   }
 };
 
-// 2. Get messages with a specific user
 const getMessages = async (req, res) => {
   try {
     const currentUserId = getUserId(req.user);
@@ -177,16 +174,13 @@ const getMessages = async (req, res) => {
 
     const [messages] = await db.query(query, [currentUserId, otherUserId, otherUserId, currentUserId]);
 
-    // Mark unread messages from other user as read
     await db.query(
       "UPDATE messages SET is_read = 1 WHERE sender_id = ? AND receiver_id = ? AND is_read = 0",
       [otherUserId, currentUserId]
     );
 
-    // Notify other user that their messages were read
     emitToUser(otherUserId, "chat:messages_read", { readBy: currentUserId });
 
-    // Fetch other user's info
     const [userRows] = await db.query(
       `SELECT u.user_id, u.full_name, u.username, u.role, u.last_seen_at,
               COALESCE(gp.profile_image, bp.profile_image) AS profile_image
@@ -213,7 +207,6 @@ const getMessages = async (req, res) => {
   }
 };
 
-// 3. Send message via HTTP (fallback for socket)
 const sendMessage = async (req, res) => {
   try {
     const senderId = getUserId(req.user);
@@ -282,7 +275,6 @@ const sendMessage = async (req, res) => {
       created_at: new Date().toISOString(),
     };
 
-    // Emit live socket event
     emitToUser(receiverId, "chat:received", newMsg);
     emitToUser(senderId, "chat:sent", newMsg);
     emitToUser(receiverId, "notification:new", {
@@ -429,7 +421,6 @@ async function deleteMessage(req, res) {
   }
 }
 
-// 4. Mark messages as read
 const markAsRead = async (req, res) => {
   try {
     const currentUserId = getUserId(req.user);

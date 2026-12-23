@@ -17,11 +17,9 @@ export default function MyOrders() {
   const [reservingSlotId, setReservingSlotId] = useState(null);
   const [pickupSlotErrors, setPickupSlotErrors] = useState({});
 
-  // Dispute Modal State (Step 9)
   const [disputeModal, setDisputeModal] = useState({ open: false, order: null, reason: "damaged_goods", details: "", image: "" });
   const [submittingDispute, setSubmittingDispute] = useState(false);
 
-  // Cancel Reason Modal State (Step 6)
   const [cancelModal, setCancelModal] = useState({ open: false, orderId: null, reason: "" });
 
   const navigate = useNavigate();
@@ -155,7 +153,6 @@ export default function MyOrders() {
     }
   };
 
-  // Submit dispute (Step 9)
   const handleSubmitDispute = async (e) => {
     e.preventDefault();
     setSubmittingDispute(true);
@@ -212,7 +209,6 @@ export default function MyOrders() {
     );
   };
 
-  // Filter orders by tab
   const filteredOrders = orders.filter((o) => {
     if (activeTab === "active") {
       return ["pending", "accepted", "preparing", "preparing_harvest", "ready_for_pickup"].includes(o.order_status);
@@ -237,7 +233,6 @@ export default function MyOrders() {
         </p>
       </div>
 
-      {/* Filter Tabs */}
       <div
         style={{
           display: "flex",
@@ -335,7 +330,6 @@ export default function MyOrders() {
                 </div>
               </div>
 
-              {/* Order Context Details */}
               <div
                 style={{
                   background: "#f9fafb",
@@ -425,7 +419,6 @@ export default function MyOrders() {
                 </p>
               )}
 
-              {/* Actions Toolbar */}
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                 {["pending", "accepted"].includes(order.order_status) && (
                   <button
@@ -519,7 +512,6 @@ export default function MyOrders() {
         </div>
       )}
 
-      {/* Order Details & Stepper Modal (Step 6) */}
       {selectedOrder && (
         <div
           style={{
@@ -566,7 +558,6 @@ export default function MyOrders() {
               </button>
             </div>
 
-            {/* Visual Order Progress Stepper (Step 6) */}
             <div
               style={{
                 background: "#f0fdf4",
@@ -644,7 +635,6 @@ export default function MyOrders() {
               </div>
             </div>
 
-            {/* Audit Trail Timeline */}
             {selectedOrder.history?.length > 0 && (
               <div style={{ marginBottom: "1.5rem" }}>
                 <h4 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.5rem" }}>
@@ -684,7 +674,6 @@ export default function MyOrders() {
         </div>
       )}
 
-      {/* Cancel Reason Modal (Step 6) */}
       {cancelModal.open && (
         <div
           style={{
@@ -749,7 +738,6 @@ export default function MyOrders() {
         </div>
       )}
 
-      {/* Dispute & Issue Report Modal (Step 9) */}
       {disputeModal.open && disputeModal.order && (
         <div
           style={{

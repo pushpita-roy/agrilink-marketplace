@@ -8,22 +8,18 @@
 export function formatBDPhone(raw) {
   if (!raw) return "";
 
-  // Strip everything except digits
   let digits = String(raw).replace(/[^\d]/g, "");
 
-  // Remove country code prefix if present (880 or 88)
   if (digits.startsWith("880")) {
     digits = digits.slice(3);
   } else if (digits.startsWith("88")) {
     digits = digits.slice(2);
   }
 
-  // Remove leading 0 if present (017... -> 17...)
   if (digits.startsWith("0")) {
     digits = digits.slice(1);
   }
 
-  // Must match 1[3-9]XXXXXXXX (10 digits starting with 1 and operator digit 3-9)
   if (!/^1[3-9]\d{8}$/.test(digits)) {
     return String(raw).trim();
   }
@@ -43,7 +39,7 @@ export function isValidBDPhone(raw) {
  * Helper error message generator
  */
 export function getPhoneValidationError(raw) {
-  if (!raw || !raw.trim()) return null; // optional
+  if (!raw || !raw.trim()) return null;
   if (!isValidBDPhone(raw)) {
     return "Contact Number must be in the format +880 1[3-9]XXXXXXXX (e.g. +880 1712345678).";
   }

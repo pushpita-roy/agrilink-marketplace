@@ -39,7 +39,7 @@ export default function RooftopMap({ userCoords, products }) {
         {userCoords && (
           <Circle
             center={userCoords}
-            radius={3000} // 3 kilometers
+            radius={3000}
             pathOptions={{
               color: "#1e7040",
               fillColor: "#1e7040",

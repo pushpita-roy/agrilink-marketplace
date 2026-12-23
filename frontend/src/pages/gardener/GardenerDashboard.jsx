@@ -34,30 +34,24 @@ export default function GardenerDashboard({ section = "dashboard" }) {
   const [negotiations, setNegotiations] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  // Counteroffer Modal state
   const [counterModal, setCounterModal] = useState({ open: false, negotiation: null, price: "", note: "" });
 
-  // Inventory Adjustment Modal state
   const [adjustModal, setAdjustModal] = useState({ open: false, product: null, type: "stock_in", amount: "", reason: "" });
 
-  // Inventory Logs Modal state
   const [logsModal, setLogsModal] = useState({ open: false, product: null, logs: [], loading: false });
 
   const fetchDashboardData = useCallback(async () => {
     try {
-      // 1. Load products
       const pRes = await axiosClient.get("/inventory/gardener");
       if (pRes.data.success) {
         setProducts(pRes.data.products || []);
       }
 
-      // 2. Load incoming gardener orders
       const oRes = await axiosClient.get("/orders/gardener");
       if (oRes.data.success) {
         setOrders(oRes.data.data);
       }
 
-      // 3. Load gardener negotiations
       const negRes = await axiosClient.get("/negotiations/gardener");
       if (negRes.data.success) {
         setNegotiations(negRes.data.data);
@@ -94,7 +88,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
     };
   }, [fetchDashboardData, socket]);
 
-  // Update order status handler
   const handleUpdateOrderStatus = async (orderId, newStatus, extra = {}) => {
     try {
       const res = await axiosClient.put(`/orders/${orderId}/status`, {
@@ -166,7 +159,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
     }
   };
 
-  // Negotiation response handler
   const handleNegotiationResponse = async (negotiationId, action, counterPrice, note) => {
     try {
       const res = await axiosClient.post(`/negotiations/${negotiationId}/respond`, {
@@ -182,7 +174,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
     }
   };
 
-  // Inventory adjustment handler
   const handleExecuteAdjustment = async (e) => {
     e.preventDefault();
     try {
@@ -202,7 +193,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
     }
   };
 
-  // View inventory audit logs
   const handleOpenLogs = async (product) => {
     setLogsModal({ open: true, product, logs: [], loading: true });
     try {
@@ -215,7 +205,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
     }
   };
 
-  // KPI Calculations
   const completedOrders = orders.filter((o) => o.order_status === "completed" || o.order_status === "delivered");
   const totalSales = completedOrders.reduce((acc, curr) => acc + Number(curr.total_amount || 0), 0);
   const pendingOrders = orders.filter((o) => o.order_status === "pending" || o.order_status === "accepted");
@@ -236,7 +225,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
           <p style={{ margin: 0, color: "#6b7280" }}>Manage orders placed for your own produce listings.</p>
         </div>
       )}
-      {/* Top Welcome Header */}
       <div
         className="gardener-dashboard-welcome-grid"
         style={{
@@ -338,7 +326,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
           </div>
         </div>
 
-        {/* Microclimate Card */}
         <div
           style={{
             background: "linear-gradient(135deg, #1e7040 0%, #155724 100%)",
@@ -375,7 +362,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div
         style={{
           display: section === "dashboard" ? "grid" : "none",
@@ -421,7 +407,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         </div>
       </div>
 
-      {/* Smart Bidding & Price Negotiation Desk (Step 2) */}
       <div
         style={{
           display: section === "dashboard" ? "block" : "none",
@@ -578,7 +563,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         )}
       </div>
 
-      {/* Inbound Harvest Orders Section */}
       <div
         style={{
           display: section === "products" ? "none" : "block",
@@ -752,7 +736,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         )}
       </div>
 
-      {/* Advanced Inventory Management & Produce Listings Section (Steps 4 & 5) */}
       <div
         style={{
           display: section === "orders" ? "none" : "block",
@@ -937,7 +920,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         )}
       </div>
 
-      {/* Stock Adjustment Modal (Step 5) */}
       {adjustModal.open && adjustModal.product && (
         <div
           style={{
@@ -1030,7 +1012,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         </div>
       )}
 
-      {/* Inventory Audit Logs Modal (Step 5) */}
       {logsModal.open && logsModal.product && (
         <div
           style={{
@@ -1089,7 +1070,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         </div>
       )}
 
-      {/* Counteroffer Modal (Step 2) */}
       {counterModal.open && counterModal.negotiation && (
         <div
           style={{
@@ -1162,7 +1142,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
         </div>
       )}
 
-      {/* Order Details Modal */}
       {selectedOrder && (
         <div
           style={{
@@ -1281,7 +1260,6 @@ export default function GardenerDashboard({ section = "dashboard" }) {
               </div>
             </div>
 
-            {/* Status History */}
             {selectedOrder.history && selectedOrder.history.length > 0 && (
               <div style={{ marginBottom: "1.5rem" }}>
                 <h4 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.5rem" }}>

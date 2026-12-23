@@ -146,7 +146,7 @@ export default function GardenerAuctions() {
                             <div>
                               <strong>{seller.product_name}</strong>
                               <div style={{ color: "#718078", fontSize: ".78rem" }}>
-                                No minimum or maximum · Best {seller.best_bid ? money(seller.best_bid) : "No bid yet"}
+                                No minimum or maximum · Your best bid: {seller.best_bid ? money(seller.best_bid) : "No bid yet"}
                               </div>
                             </div>
                             <div style={{ display: "flex", gap: 7, alignItems: "center" }}>

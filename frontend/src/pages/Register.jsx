@@ -7,7 +7,7 @@ import { formatBDPhone, isValidBDPhone, sanitisePhoneInput } from "../utils/form
 const ALLOWED_DOMAINS = ["@gmail.com", "@yahoo.com", "@hotmail.com", "@outlook.com"];
 
 export default function Register() {
-  const [role, setRole] = useState("buyer"); // 'buyer' or 'gardener'
+  const [role, setRole] = useState("buyer");
   const [formData, setFormData] = useState({
     full_name: "",
     username: "",
@@ -20,7 +20,6 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Password criteria checks
   const passCriteria = {
     length: formData.password.length >= 8,
     upper: /[A-Z]/.test(formData.password),
@@ -33,7 +32,6 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    // 1. Validate email domain
     const cleanEmail = formData.email.toLowerCase().trim();
     const hasValidDomain = ALLOWED_DOMAINS.some((d) => cleanEmail.endsWith(d));
     if (!hasValidDomain) {
@@ -41,7 +39,6 @@ export default function Register() {
       return;
     }
 
-    // 2. Validate strong password
     if (!passCriteria.length) {
       setError("Password must be at least 8 characters long.");
       return;
@@ -68,7 +65,6 @@ export default function Register() {
       return;
     }
 
-    // 3. Validate contact phone if entered
     if (formData.phone && formData.phone.trim()) {
       if (!isValidBDPhone(formData.phone)) {
         setError("Contact Number must be in the format +880 1[3-9]XXXXXXXX (e.g. +880 1712345678).");
@@ -132,7 +128,6 @@ export default function Register() {
           </p>
         </div>
 
-        {/* Role Selection Tabs */}
         <div
           style={{
             display: "grid",
@@ -329,7 +324,6 @@ export default function Register() {
               <Lock size={18} color="#9ca3af" style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }} />
             </div>
 
-            {/* Live Password Criteria Badges */}
             {formData.password && (
               <div style={{ marginTop: "6px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px", fontSize: "0.72rem" }}>
                 <span style={{ color: passCriteria.length ? "#16a34a" : "#dc2626", display: "flex", alignItems: "center", gap: "3px" }}>

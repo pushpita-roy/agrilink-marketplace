@@ -1,4 +1,3 @@
-// Shared admin page wrapper — used by all admin sub-pages
 export default function AdminPageWrapper({ title, icon, children, loading, error }) {
   return (
     <div style={{ maxWidth: 1200, margin: "2rem auto", padding: "0 1.25rem" }}>

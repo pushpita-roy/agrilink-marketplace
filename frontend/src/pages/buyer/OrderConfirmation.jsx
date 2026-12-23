@@ -44,7 +44,6 @@ export default function OrderConfirmation() {
           textAlign: "center",
         }}
       >
-        {/* Celebration Header */}
         <div
           style={{
             display: "inline-flex",
@@ -69,7 +68,6 @@ export default function OrderConfirmation() {
           <p style={{ color: "#6b7280", padding: "2rem" }}>Loading confirmation details...</p>
         ) : order ? (
           <div style={{ textAlign: "left", marginBottom: "2rem" }}>
-            {/* Order Details Card */}
             <div
               style={{
                 background: "#f9fafb",
@@ -110,7 +108,6 @@ export default function OrderConfirmation() {
                 </div>
               </div>
 
-              {/* Pickup & Gardener Info */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
                 <div>
                   <span style={{ fontSize: "0.8rem", color: "#6b7280", fontWeight: 600 }}>Grower Information:</span>
@@ -139,7 +136,6 @@ export default function OrderConfirmation() {
               </div>
             </div>
 
-            {/* Ordered Products Table */}
             <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#1f2937", marginBottom: "0.75rem" }}>
               Ordered Produce Items
             </h3>
@@ -191,7 +187,6 @@ export default function OrderConfirmation() {
           </div>
         )}
 
-        {/* Action Buttons */}
         <div style={{ display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
           <button
             onClick={() => navigate("/buyer/orders")}

@@ -9,7 +9,6 @@ export default function WeatherWidget({ area, lat, lng }) {
   const [weatherStatus, setWeatherStatus] = useState("Delayed");
   const [currentCoords, setCurrentCoords] = useState({ lat: lat || null, lng: lng || null, area: area || null });
 
-  // Optional: Auto-detect location if none provided
   useEffect(() => {
     if (!lat && !lng && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -21,7 +20,6 @@ export default function WeatherWidget({ area, lat, lng }) {
           });
         },
         () => {
-          // Fallback to default
           setCurrentCoords({ lat: 23.8103, lng: 90.4125, area: area || "Dhaka" });
         },
         { timeout: 5000 }
@@ -100,7 +98,6 @@ export default function WeatherWidget({ area, lat, lng }) {
         flexWrap: "wrap",
       }}
     >
-      {/* Weather icon or fallback */}
       {weather.condition_icon ? (
         <img
           src={weather.condition_icon}
@@ -131,7 +128,6 @@ export default function WeatherWidget({ area, lat, lng }) {
         <CloudRain size={14} /> {weather.rain_probability || weather.rain_chance || "0%"}
       </span>
 
-      {/* Real-time Free API badge */}
       <span
         style={{
           fontSize: "0.68rem",
@@ -150,7 +146,6 @@ export default function WeatherWidget({ area, lat, lng }) {
         {weatherStatus === "Live" ? "🟢" : weatherStatus === "Delayed" ? "🟡" : "🔴"} {weatherStatus}
       </span>
 
-      {/* Refresh button */}
       <button
         onClick={fetchWeather}
         title="Refresh real-time weather"

@@ -28,7 +28,6 @@ export default function Footer() {
           marginBottom: "2.5rem",
         }}
       >
-        {/* Brand Column */}
         <div>
           <div
             style={{
@@ -90,14 +89,13 @@ export default function Footer() {
             </h4>
             <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: "0.6rem", fontSize: "0.85rem" }}>
               <li><Link to="/weather" style={{ color: "#9ca3af", textDecoration: "none" }}>🌤️ Weather & Garden Tips</Link></li>
-              <li><Link to="/chatbot" style={{ color: "#9ca3af", textDecoration: "none" }}>🤖 AgriLink Assistant</Link></li>
+              <li><Link to="/chatbot" style={{ color: "#9ca3af", textDecoration: "none" }}>AgriLink Assistant</Link></li>
               <li><Link to="/about" style={{ color: "#9ca3af", textDecoration: "none" }}>How AgriLink Works</Link></li>
               <li><Link to="/settings" style={{ color: "#9ca3af", textDecoration: "none" }}>Account Settings</Link></li>
             </ul>
           </div>
         )}
 
-        {/* Contact Information */}
         <div>
           <h4 style={{ color: "#fff", fontSize: "0.95rem", fontWeight: 700, marginBottom: "1rem" }}>
             Urban Hub & Support

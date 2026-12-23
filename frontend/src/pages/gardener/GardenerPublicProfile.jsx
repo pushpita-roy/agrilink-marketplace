@@ -258,7 +258,6 @@ export default function GardenerPublicProfile() {
 
   return (
     <div style={{ maxWidth: "1100px", margin: "2rem auto", padding: "0 1.5rem" }}>
-      {/* Back Button */}
       <button
         onClick={() => navigate(-1)}
         style={{
@@ -276,7 +275,6 @@ export default function GardenerPublicProfile() {
         <ArrowLeft size={18} /> Back
       </button>
 
-      {/* Gardener Header Profile Card */}
       <div
         style={{
           background: "#fff",
@@ -290,7 +288,6 @@ export default function GardenerPublicProfile() {
           alignItems: "center",
         }}
       >
-        {/* Avatar */}
         <div
           style={{
             width: "110px",
@@ -318,7 +315,6 @@ export default function GardenerPublicProfile() {
           )}
         </div>
 
-        {/* Bio & Details */}
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
             <h1 style={{ fontSize: "1.85rem", fontWeight: 800, color: "#1f2937", margin: 0 }}>
@@ -403,7 +399,6 @@ export default function GardenerPublicProfile() {
           {showReportModal && <ReportModal target={{ reported_user_id: Number(id) }} targetLabel="this gardener profile" onClose={() => setShowReportModal(false)} />}
         </div>
 
-        {/* Stats Pill */}
         <div
           style={{
             background: "#f9fafb",
@@ -430,7 +425,6 @@ export default function GardenerPublicProfile() {
         </div>
       </div>
 
-      {/* Available Produce Section */}
       <div style={{ marginBottom: "3rem" }}>
         <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "#1f2937", marginBottom: "1.25rem" }}>
           🌿 Fresh Harvests by {gardener.full_name}
@@ -558,7 +552,6 @@ export default function GardenerPublicProfile() {
         )}
       </div>
 
-      {/* Ratings & Verified Buyer Reviews */}
       <div
         id="reviews"
         style={{
@@ -586,7 +579,6 @@ export default function GardenerPublicProfile() {
           </div>
         </div>
 
-        {/* Existing Reviews List */}
         {reviews.length === 0 ? (
           <p style={{ color: "#6b7280", fontSize: "0.9rem", fontStyle: "italic", marginBottom: "2rem" }}>
             No reviews yet. Be the first neighbor to leave a review after ordering!
@@ -623,7 +615,6 @@ export default function GardenerPublicProfile() {
           </div>
         )}
 
-        {/* Verified buyer review form */}
         {user?.role === "buyer" && isAuthenticated && (
           <div style={{ borderTop: "1px solid #e5e7eb", paddingTop: "1.5rem" }}>
             <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "0.75rem" }}>

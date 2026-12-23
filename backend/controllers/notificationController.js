@@ -2,7 +2,6 @@ const db = require("../config/db");
 
 const getUserId = (user) => user.userId || user.user_id || user.id;
 
-// 1. Get notifications for logged in user
 const getNotifications = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -29,7 +28,6 @@ const getNotifications = async (req, res) => {
   }
 };
 
-// 2. Mark single notification as read
 const markAsRead = async (req, res) => {
   try {
     const userId = getUserId(req.user);
@@ -47,7 +45,6 @@ const markAsRead = async (req, res) => {
   }
 };
 
-// 3. Mark all notifications as read
 const markAllAsRead = async (req, res) => {
   try {
     const userId = getUserId(req.user);

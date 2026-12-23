@@ -46,8 +46,8 @@ async function createAuction(req, res) {
   const target = Number(targetPrice);
   const requestedQuantity = Number(quantity);
   const duration = Number(durationMinutes);
-  if (ids.length < 1 || ids.length > 5 || !Number.isFinite(target) || target <= 0 || !Number.isFinite(requestedQuantity) || requestedQuantity <= 0 || ![15, 30].includes(duration)) {
-    return res.status(400).json({ success: false, message: "Select 1–5 products, a valid target price, quantity, and a 15 or 30 minute time limit." });
+  if (ids.length < 3 || ids.length > 4 || !Number.isFinite(target) || target <= 0 || !Number.isFinite(requestedQuantity) || requestedQuantity <= 0 || ![15, 30].includes(duration)) {
+    return res.status(400).json({ success: false, message: "Select 3 or 4 gardener listings, a valid maximum price, quantity, and a 15 or 30 minute time limit." });
   }
 
   const connection = await db.getConnection();
@@ -55,7 +55,7 @@ async function createAuction(req, res) {
     await connection.beginTransaction();
     const placeholders = ids.map(() => "?").join(",");
     const [products] = await connection.query(
-      `SELECT p.product_id, p.product_name, p.category, p.price, p.unit, p.gardener_user_id, p.quantity_available, p.quantity_reserved, p.availability, p.allow_negotiation, p.minimum_acceptable_price
+      `SELECT p.product_id, p.product_name, p.category, p.price, p.unit, p.gardener_user_id, p.quantity_available, p.quantity_reserved, p.availability, p.allow_negotiation
        FROM products p WHERE p.product_id IN (${placeholders}) AND p.deleted_at IS NULL FOR UPDATE`,
       ids,
     );
@@ -63,9 +63,12 @@ async function createAuction(req, res) {
     const comparableGroup = `${comparableProductName(products[0].product_name)}|${products[0].unit}`;
     if (products.some((product) => `${comparableProductName(product.product_name)}|${product.unit}` !== comparableGroup)) throw new Error("Choose listings with the same product name and unit. Different produce cannot compete in one auction.");
     if (products.some((product) => Number(product.gardener_user_id) === buyerId)) throw new Error("You cannot bid on your own listing.");
+    if (new Set(products.map((product) => Number(product.gardener_user_id))).size !== products.length) throw new Error("Choose listings from 3 or 4 different gardeners.");
     if (products.some((product) => Number(product.allow_negotiation) !== 1 || product.availability !== "available" || requestedQuantity > Number(product.quantity_available) - Number(product.quantity_reserved))) {
       throw new Error("Every selected listing must support negotiation and have enough available stock.");
     }
+    const lowestListingPrice = Math.min(...products.map((product) => Number(product.price)));
+    if (target > lowestListingPrice) throw new Error(`Your maximum price cannot be higher than the lowest selected listing price of BDT ${money(lowestListingPrice)}.`);
     const startsAt = new Date();
     const endsAt = new Date(startsAt.getTime() + duration * 60 * 1000);
     const [auctionResult] = await connection.query(
@@ -101,23 +104,41 @@ async function getAuction(req, res) {
   if (!auctions.length) return res.status(404).json({ success: false, message: "Live price request not found." });
   const auction = auctions[0];
   const [sellers] = await db.query(
-    `SELECT s.product_id, s.gardener_user_id, s.listing_price, p.product_name, p.unit, p.minimum_acceptable_price, u.full_name AS gardener_name,
+    `SELECT s.product_id, s.gardener_user_id, s.listing_price, p.product_name, p.unit, u.full_name AS gardener_name,
             (SELECT MIN(bid_price) FROM reverse_auction_bids b WHERE b.auction_id = s.auction_id AND b.product_id = s.product_id) AS best_bid
      FROM reverse_auction_sellers s JOIN products p ON p.product_id = s.product_id JOIN users u ON u.user_id = s.gardener_user_id WHERE s.auction_id = ? ORDER BY best_bid IS NULL, best_bid ASC`,
     [auctionId],
   );
-  if (Number(auction.buyer_user_id) !== viewerId && req.user.role !== "admin" && !sellers.some((seller) => Number(seller.gardener_user_id) === viewerId)) return res.status(403).json({ success: false, message: "You are not part of this live price request." });
+  const canSeeAllPrices = req.user.role === "admin" || Number(auction.buyer_user_id) === viewerId;
+  if (!canSeeAllPrices && !sellers.some((seller) => Number(seller.gardener_user_id) === viewerId)) return res.status(403).json({ success: false, message: "You are not part of this live price request." });
   const [bids] = await db.query(
     `SELECT b.bid_id, b.product_id, b.gardener_user_id, b.bid_price, b.requested_quantity, b.created_at, u.full_name AS gardener_name FROM reverse_auction_bids b JOIN users u ON u.user_id = b.gardener_user_id WHERE b.auction_id = ? ORDER BY b.bid_price ASC, b.created_at ASC`,
     [auctionId],
   );
   const lowest = bids[0] || null;
+  const visibleBids = canSeeAllPrices ? bids : bids.filter((bid) => Number(bid.gardener_user_id) === viewerId);
   if (auction.status === "active" && new Date(auction.ends_at) <= new Date()) {
     await db.query("UPDATE reverse_auctions SET status = ?, winner_bid_id = ? WHERE auction_id = ? AND status = 'active'", [lowest ? "won" : "expired", lowest?.bid_id || null, auctionId]);
     auction.status = lowest ? "won" : "expired";
     auction.winner_bid_id = lowest?.bid_id || null;
   }
-  return res.json({ success: true, data: { ...auction, sellers: sellers.map((seller) => ({ ...seller, is_mine: Number(seller.gardener_user_id) === viewerId })), bids, lowest_bid: lowest } });
+  return res.json({
+    success: true,
+    data: {
+      ...auction,
+      sellers: sellers.map((seller) => {
+        const isMine = Number(seller.gardener_user_id) === viewerId;
+        return {
+          ...seller,
+          listing_price: canSeeAllPrices || isMine ? seller.listing_price : null,
+          best_bid: canSeeAllPrices || isMine ? seller.best_bid : null,
+          is_mine: isMine,
+        };
+      }),
+      bids: visibleBids,
+      lowest_bid: canSeeAllPrices ? lowest : null,
+    },
+  });
 }
 
 async function listAuctions(req, res) {
@@ -127,7 +148,7 @@ async function listAuctions(req, res) {
     `SELECT DISTINCT a.auction_id, a.buyer_user_id, a.target_price, a.requested_quantity, a.duration_minutes, a.ends_at, a.status, a.winner_bid_id, u.full_name AS buyer_name,
       (SELECT p.product_name FROM reverse_auction_sellers rs2 JOIN products p ON p.product_id = rs2.product_id WHERE rs2.auction_id = a.auction_id LIMIT 1) AS requested_product_name,
       (SELECT p.unit FROM reverse_auction_sellers rs3 JOIN products p ON p.product_id = rs3.product_id WHERE rs3.auction_id = a.auction_id LIMIT 1) AS requested_unit,
-      (SELECT MIN(bid_price) FROM reverse_auction_bids b WHERE b.auction_id = a.auction_id) AS lowest_bid,
+      ${req.user.role === "buyer" ? "(SELECT MIN(bid_price) FROM reverse_auction_bids b WHERE b.auction_id = a.auction_id)" : "NULL"} AS lowest_bid,
       (SELECT COUNT(*) FROM reverse_auction_sellers rs WHERE rs.auction_id = a.auction_id) AS seller_count
      FROM reverse_auctions a JOIN users u ON u.user_id = a.buyer_user_id JOIN reverse_auction_sellers s ON s.auction_id = a.auction_id WHERE ${filter} ORDER BY a.created_at DESC`,
     [id],
@@ -144,17 +165,15 @@ async function placeBid(req, res) {
   try {
     await connection.beginTransaction();
     const [auctions] = await connection.query("SELECT * FROM reverse_auctions WHERE auction_id = ? FOR UPDATE", [auctionId]);
-    const [sellerRows] = await connection.query("SELECT s.*, p.product_name, p.unit, p.minimum_acceptable_price, p.quantity_available, p.quantity_reserved, p.availability FROM reverse_auction_sellers s JOIN products p ON p.product_id = s.product_id WHERE s.auction_id = ? AND s.product_id = ? AND s.gardener_user_id = ? FOR UPDATE", [auctionId, productId, gardenerId]);
+    const [sellerRows] = await connection.query("SELECT s.*, p.product_name, p.unit, p.quantity_available, p.quantity_reserved, p.availability FROM reverse_auction_sellers s JOIN products p ON p.product_id = s.product_id WHERE s.auction_id = ? AND s.product_id = ? AND s.gardener_user_id = ? FOR UPDATE", [auctionId, productId, gardenerId]);
     if (!auctions.length || !sellerRows.length) throw new Error("This live price request is not available for your listing.");
     const auction = auctions[0];
     const seller = sellerRows[0];
     if (auction.status !== "active" || new Date(auction.ends_at) <= new Date()) throw new Error("This live price request has ended.");
     if (!Number.isFinite(bidPrice) || bidPrice <= 0) throw new Error("Enter a valid bid amount greater than zero.");
-    const [lowest] = await connection.query("SELECT bid_price FROM reverse_auction_bids WHERE auction_id = ? ORDER BY bid_price ASC LIMIT 1 FOR UPDATE", [auctionId]);
-    if (lowest.length && bidPrice >= Number(lowest[0].bid_price)) throw new Error(`Your bid must beat the current best price of BDT ${lowest[0].bid_price}.`);
     await connection.query("INSERT INTO reverse_auction_bids (auction_id, product_id, gardener_user_id, bid_price, requested_quantity) VALUES (?, ?, ?, ?, ?)", [auctionId, productId, gardenerId, bidPrice, auction.requested_quantity]);
     await connection.commit();
-    await notify(auction.buyer_user_id, "A better live price is available", `A seller offered BDT ${money(bidPrice)} for your ${seller.product_name} request.`, { auction_id: auctionId, product_id: productId, bid_price: bidPrice }, { auctionId });
+    await notify(auction.buyer_user_id, "New seller bid received", `A seller submitted a bid for your ${seller.product_name} request.`, { auction_id: auctionId, product_id: productId, bid_price: bidPrice }, { auctionId });
     return res.status(201).json({ success: true, data: { auction_id: auctionId, product_id: productId, bid_price: bidPrice } });
   } catch (error) {
     await connection.rollback();
@@ -165,17 +184,17 @@ async function placeBid(req, res) {
 async function chooseWinner(req, res) {
   const buyerId = userIdOf(req.user);
   const auctionId = Number(req.params.auctionId);
-  const requestedBidId = req.body?.bid_id ? Number(req.body.bid_id) : null;
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
-    const [auctions] = await connection.query("SELECT a.*, p.product_name, p.unit, p.price, p.gardener_user_id, p.quantity_available, p.quantity_reserved, p.availability FROM reverse_auctions a JOIN reverse_auction_bids b0 ON b0.auction_id = a.auction_id LEFT JOIN products p ON p.product_id = b0.product_id WHERE a.auction_id = ? AND a.buyer_user_id = ? FOR UPDATE", [auctionId, buyerId]);
+    const [auctions] = await connection.query("SELECT * FROM reverse_auctions WHERE auction_id = ? AND buyer_user_id = ? FOR UPDATE", [auctionId, buyerId]);
     if (!auctions.length) throw new Error("Live price request not found.");
     const auction = auctions[0];
     const [bids] = await connection.query("SELECT b.*, p.product_name, p.unit, p.price, p.gardener_user_id FROM reverse_auction_bids b JOIN products p ON p.product_id = b.product_id WHERE b.auction_id = ? ORDER BY b.bid_price ASC, b.created_at ASC", [auctionId]);
-    const bid = requestedBidId ? bids.find((item) => Number(item.bid_id) === requestedBidId) : bids[0];
+    const bid = bids[0];
     if (!bid) throw new Error("No seller bid is available yet.");
     if (["cancelled", "converted"].includes(auction.status) || auction.converted_negotiation_id) throw new Error("This live price request is already closed.");
+    if (auction.status === "active" && new Date(auction.ends_at) > new Date()) throw new Error("Wait until the bidding timer ends before selecting the lowest gardener price.");
     await connection.query("UPDATE reverse_auctions SET status = 'won', winner_bid_id = ? WHERE auction_id = ?", [bid.bid_id, auctionId]);
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
     const [negotiation] = await connection.query(

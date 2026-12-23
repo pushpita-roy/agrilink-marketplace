@@ -1,10 +1,8 @@
 const axios = require("axios");
 
-// Weather keys
 const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY || "";
 const WEATHERAPI_KEY = process.env.WEATHERAPI_KEY || "";
 
-// ── Rooftop tip generator ──────────────────────────────────────────────────
 function generateRooftopTip(temp, humidity, conditionText = "") {
   const cond = conditionText.toLowerCase();
   if (cond.includes("rain") || cond.includes("drizzle") || cond.includes("thunder")) {
@@ -46,7 +44,6 @@ function getWeatherFreshness(observedAtEpoch, fetchedAt = new Date()) {
   return { status, age_minutes: ageMinutes };
 }
 
-// ── Haversine Geodesic Distance (Free Math Formula) ──────────────────────────
 function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   const R = 6371; // Earth radius in km
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -61,7 +58,6 @@ function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   return R * c; // distance in km
 }
 
-// ── Open-Meteo (100% Free Open API, No Key Required, Real-Time) ─────────────
 async function fetchFromOpenMeteo(lat, lng, areaName) {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
@@ -159,7 +155,6 @@ async function fetchFromOpenMeteo(lat, lng, areaName) {
   };
 }
 
-// ── OpenWeatherMap (Free Tier API) ──────────────────────────────────────────
 async function fetchFromOpenWeather(lat, lng, areaName) {
   if (!OPENWEATHER_API_KEY) throw new Error("No OpenWeather API key found");
   const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${OPENWEATHER_API_KEY}&units=metric`;
@@ -217,7 +212,6 @@ async function fetchFromOpenWeather(lat, lng, areaName) {
   };
 }
 
-// ── WeatherAPI.com (Free Tier API) ──────────────────────────────────────────
 async function fetchFromWeatherAPI(lat, lng, areaName) {
   if (!WEATHERAPI_KEY) throw new Error("No WeatherAPI key found");
   const url = `https://api.weatherapi.com/v1/forecast.json?key=${WEATHERAPI_KEY}&q=${lat},${lng}&days=3&aqi=no&alerts=yes`;
@@ -294,7 +288,6 @@ async function fetchFromWeatherAPI(lat, lng, areaName) {
   };
 }
 
-// ── GET /api/external/weather ───────────────────────────────────────────────
 const getWeather = async (req, res) => {
   const { area, lat, lng } = req.query;
 
@@ -302,7 +295,6 @@ const getWeather = async (req, res) => {
   const longitude = parseFloat(lng) || 90.4125;
   const areaName = area || "Dhaka";
 
-  // 1. WeatherAPI is the configured primary provider.
   try {
     const result = await fetchFromWeatherAPI(latitude, longitude, areaName);
     return res.status(200).json(result);
@@ -310,7 +302,6 @@ const getWeather = async (req, res) => {
     console.warn("WeatherAPI notice:", err1.message);
   }
 
-  // 2. Open-Meteo fallback (no key required).
   try {
     const result = await fetchFromOpenMeteo(latitude, longitude, areaName);
     return res.status(200).json(result);
@@ -318,7 +309,6 @@ const getWeather = async (req, res) => {
     console.warn("Open-Meteo API notice:", err2.message);
   }
 
-  // 3. OpenWeatherMap fallback (optional key).
   try {
     const result = await fetchFromOpenWeather(latitude, longitude, areaName);
     return res.status(200).json(result);
@@ -326,7 +316,6 @@ const getWeather = async (req, res) => {
     console.warn("OpenWeather notice:", err3.message);
   }
 
-  // 4. Fallback if offline/in sandbox
   return res.status(200).json({
     success: true,
     source: "fallback",
@@ -352,10 +341,8 @@ const getWeather = async (req, res) => {
   });
 };
 
-// ── GET /api/external/geolocation (Free IP Geolocation API) ─────────────────
 const getGeolocation = async (req, res) => {
   try {
-    // Get client IP or use provided ip query
     let clientIp = req.query.ip || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "";
     if (clientIp.includes(",")) clientIp = clientIp.split(",")[0].trim();
     if (clientIp === "::1" || clientIp === "127.0.0.1" || clientIp.startsWith("192.168.") || clientIp.startsWith("10.")) {
@@ -379,7 +366,6 @@ const getGeolocation = async (req, res) => {
       });
     }
 
-    // Default to Dhaka coordinates
     return res.status(200).json({
       success: true,
       source: "default",
@@ -401,7 +387,6 @@ const getGeolocation = async (req, res) => {
   }
 };
 
-// ── GET /api/external/distance (Free Distance Measure via OSRM / Geodesic) ──
 const getDistance = async (req, res) => {
   try {
     const origin_lat = Number(req.query.origin_lat ?? req.body?.origin_lat ?? req.query.user_lat);
@@ -421,10 +406,8 @@ const getDistance = async (req, res) => {
       });
     }
 
-    // Always calculate Haversine geodesic distance as baseline
     const haversineDistKm = calculateHaversineDistance(origin_lat, origin_lng, dest_lat, dest_lng);
 
-    // Try OSRM (Open Source Routing Machine, free public routing distance API)
     try {
       const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin_lng},${origin_lat};${dest_lng},${dest_lat}?overview=false`;
       const { data } = await axios.get(osrmUrl, { timeout: 5000 });
@@ -453,7 +436,6 @@ const getDistance = async (req, res) => {
       console.warn("OSRM routing distance API notice:", osrmErr.message);
     }
 
-    // Geodesic Haversine fallback
     const roundedDistKm = Number(haversineDistKm.toFixed(2));
     const walkingMins = Math.round((roundedDistKm / 4.5) * 60);
     const cyclingMins = Math.round((roundedDistKm / 15) * 60);
@@ -477,7 +459,6 @@ const getDistance = async (req, res) => {
   }
 };
 
-// ── GET /api/external/reverse-geocode (OpenStreetMap Nominatim Free API) ───
 const reverseGeocode = async (req, res) => {
   try {
     const { lat, lng } = req.query;

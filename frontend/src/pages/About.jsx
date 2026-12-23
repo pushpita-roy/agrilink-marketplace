@@ -48,7 +48,6 @@ export default function About() {
 
   return (
     <div style={{ maxWidth: "1050px", margin: "2.5rem auto", padding: "0 1.5rem" }}>
-      {/* Hero Header */}
       <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
         <span
           style={{
@@ -87,7 +86,6 @@ export default function About() {
         </p>
       </div>
 
-      {/* Purpose of AgriLink */}
       <div
         style={{
           background: "#fff",
@@ -109,7 +107,6 @@ export default function About() {
         </p>
       </div>
 
-      {/* How AgriLink Works */}
       <div style={{ marginBottom: "3.5rem" }}>
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
           <h2 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#1f2937" }}>
@@ -160,7 +157,6 @@ export default function About() {
         </div>
       </div>
 
-      {/* Benefits for Urban Gardeners and Buyers */}
       <div
         style={{
           display: "grid",
@@ -169,7 +165,6 @@ export default function About() {
           marginBottom: "3.5rem",
         }}
       >
-        {/* For Gardeners */}
         <div
           style={{
             background: "#f0fdf4",
@@ -196,7 +191,6 @@ export default function About() {
           </ul>
         </div>
 
-        {/* For Buyers */}
         <div
           style={{
             background: "#eff6ff",
@@ -224,7 +218,6 @@ export default function About() {
         </div>
       </div>
 
-      {/* Contact & Support Information */}
       <div
         style={{
           background: "#fff",

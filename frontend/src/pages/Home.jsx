@@ -82,7 +82,6 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* Hero Section */}
       <div
         className="home-hero"
         style={{
@@ -230,7 +229,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Search & Location Bar */}
       <form
         className="home-search"
         onSubmit={(e) => {
@@ -322,7 +320,6 @@ export default function Home() {
         </button>
       </form>
 
-      {/* Product Categories */}
       <div className="home-section">
         <div className="home-section-heading" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
           <div>
@@ -376,7 +373,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Featured Products */}
       {featured.length > 0 && (
         <div className="home-section">
           <div className="home-section-heading" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
@@ -507,7 +503,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Nearby Products Grid */}
       {(nearbyProducts.length > 0 || featured.length === 0) && (
       <div className="home-section">
         <div

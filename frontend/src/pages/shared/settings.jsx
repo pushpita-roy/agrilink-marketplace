@@ -9,7 +9,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import { DHAKA_AREAS } from "../../constants/locations";
 
-// ── Shared input style ────────────────────────────────────────────────────────
 const inputStyle = {
   width: "100%",
   padding: "0.65rem",
@@ -37,7 +36,6 @@ export default function Settings() {
   const navigate = useNavigate();
   const avatarInputRef = useRef(null);
 
-  // ── State ──────────────────────────────────────────────────────────────────
   const [profileData, setProfileData] = useState({
     full_name: user?.fullName || "",
     email: user?.email || "",
@@ -78,7 +76,6 @@ export default function Settings() {
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [passwordError, setPasswordError] = useState("");
 
-  // ── Load existing profile ──────────────────────────────────────────────────
   useEffect(() => {
     const fetchCurrentProfile = async () => {
       try {
@@ -151,7 +148,6 @@ export default function Settings() {
     fetchCurrentProfile();
   }, [user]);
 
-  // ── Phone formatting on change ─────────────────────────────────────────────
   const handlePhoneChange = (e) => {
     const raw = e.target.value;
     // Keep raw while typing; format on blur
@@ -184,7 +180,6 @@ export default function Settings() {
     }));
   };
 
-  // ── Avatar upload ──────────────────────────────────────────────────────────
   const handleAvatarChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -200,7 +195,6 @@ export default function Settings() {
       return;
     }
 
-    // Show instant local preview
     setAvatarPreview(URL.createObjectURL(file));
     setUploadingAvatar(true);
 
@@ -223,7 +217,6 @@ export default function Settings() {
     }
   };
 
-  // ── Save profile ───────────────────────────────────────────────────────────
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     setSavingProfile(true);
@@ -269,7 +262,6 @@ export default function Settings() {
     }
   };
 
-  // ── Password change ────────────────────────────────────────────────────────
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setPasswordError("");
@@ -317,7 +309,6 @@ export default function Settings() {
     }
   };
 
-  // ── Logout ─────────────────────────────────────────────────────────────────
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to sign out of AgriLink?")) {
       logout();
@@ -326,11 +317,9 @@ export default function Settings() {
     }
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div style={{ maxWidth: "800px", margin: "2.5rem auto", padding: "0 1.5rem" }}>
 
-      {/* Title */}
       <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "2rem" }}>
         <div style={{ background: "#eaf6ee", color: "#1e7040", padding: "10px", borderRadius: "12px" }}>
           <SettingsIcon size={26} />
@@ -351,14 +340,12 @@ export default function Settings() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
 
-        {/* ── Profile Picture Card ── */}
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.75rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#1f2937", marginBottom: "1.25rem", display: "flex", alignItems: "center", gap: "8px" }}>
             <Camera size={18} color="#1e7040" /> Profile Picture
           </h3>
 
           <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap" }}>
-            {/* Avatar preview */}
             <div style={{ position: "relative", flexShrink: 0 }}>
               <div
                 style={{
@@ -383,7 +370,6 @@ export default function Settings() {
                   <User size={36} color="#1e7040" />
                 )}
               </div>
-              {/* Camera overlay */}
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
@@ -453,7 +439,6 @@ export default function Settings() {
           </div>
         </div>
 
-        {/* ── Account Profile Settings ── */}
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.75rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#1f2937", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "8px" }}>
             <User size={18} color="#1e7040" /> Account Profile Settings
@@ -658,7 +643,6 @@ export default function Settings() {
           </form>
         </div>
 
-        {/* ── Password Change ── */}
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.75rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#1f2937", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "8px" }}>
             <Lock size={18} color="#1e7040" /> Change Security Password
@@ -741,7 +725,6 @@ export default function Settings() {
           </form>
         </div>
 
-        {/* ── Notification Preferences ── */}
         <div style={{ background: "#fff", borderRadius: "14px", border: "1px solid #e5e7eb", padding: "1.75rem" }}>
           <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#1f2937", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "8px" }}>
             <Bell size={18} color="#1e7040" /> Notification Preferences
@@ -767,7 +750,6 @@ export default function Settings() {
           </div>
         </div>
 
-        {/* ── Sign Out ── */}
         <div
           style={{
             background: "#fff",

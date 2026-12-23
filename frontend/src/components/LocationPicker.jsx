@@ -13,7 +13,6 @@ export default function LocationPicker({ value, onChange }) {
     return Number.isFinite(numericValue) && numericValue >= minimum && numericValue <= maximum;
   };
 
-  // Select an area from the dropdown.
   const handleDropdownSelect = (e) => {
     const areaName = e.target.value;
     const selected = DHAKA_AREAS.find((a) => a.name === areaName);
@@ -31,7 +30,6 @@ export default function LocationPicker({ value, onChange }) {
     }
   };
 
-  // Use browser geolocation to select a nearby area while masking the exact address.
   const handleDetectNearestArea = () => {
     setLocating(true);
     setStatusMessage("Detecting nearest neighborhood...");
@@ -44,7 +42,6 @@ export default function LocationPicker({ value, onChange }) {
       }
       const detectedLatitude = Number(latitude);
       const detectedLongitude = Number(longitude);
-      // Find the nearest dropdown area with the Haversine formula.
       let nearestArea = null;
       let shortestDist = Infinity;
 
@@ -58,7 +55,7 @@ export default function LocationPicker({ value, onChange }) {
             Math.sin(dLng / 2) *
             Math.sin(dLng / 2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        const distance = 6371 * c; // Distance in KM
+        const distance = 6371 * c;
 
         if (distance < shortestDist) {
           shortestDist = distance;

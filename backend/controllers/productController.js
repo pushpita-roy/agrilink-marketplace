@@ -50,7 +50,6 @@ function removePrivateProductFields(product) {
   }
 }
 
-// 1. Create Product
 const createProduct = async (req, res) => {
   let connection;
   try {
@@ -122,7 +121,6 @@ const createProduct = async (req, res) => {
     connection = await db.getConnection();
     await connection.beginTransaction();
 
-    // Ensure gardener profile exists
     const [pCheck] = await connection.query(
       "SELECT * FROM gardener_profiles WHERE user_id = ?",
       [currentUserId]
@@ -186,7 +184,6 @@ const createProduct = async (req, res) => {
       );
     }
 
-    // Initial stock-in audit log
     await connection.query(
       `INSERT INTO inventory_logs
        (product_id, gardener_user_id, changed_by_user_id, quantity_before, quantity_after,
@@ -257,7 +254,6 @@ const createProduct = async (req, res) => {
   }
 };
 
-// 2. Public products list with advanced filters
 const getProducts = async (req, res) => {
   try {
     const {
@@ -304,7 +300,6 @@ const getProducts = async (req, res) => {
 
     const params = [];
 
-    // Haversine distance formula if coordinates provided
     if (hasUserCoordinates) {
       query += `,
         CASE WHEN gp.location_visibility = 'approximate' THEN ROUND((6371 * acos(
@@ -342,7 +337,6 @@ const getProducts = async (req, res) => {
       WHERE p.deleted_at IS NULL
     `;
 
-    // Filter by availability
     if (availability === "out_of_stock") {
       query += ` AND p.quantity_available <= p.quantity_reserved`;
     } else if (availability === "available") {
@@ -403,7 +397,6 @@ const getProducts = async (req, res) => {
       }
     }
 
-    // Sorting
     if (sortBy === "distance" && hasUserCoordinates) {
       query += ` ORDER BY distance_km IS NULL ASC, distance_km ASC`;
     } else if (sortBy === "price-low") {
@@ -435,7 +428,6 @@ const getProducts = async (req, res) => {
   }
 };
 
-// 3. Single Product Details by ID
 const getProductById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -483,7 +475,6 @@ const getProductById = async (req, res) => {
 
     const product = rows[0];
 
-    // Compute distance if coords given
     if (
       user_lat !== undefined &&
       user_lng !== undefined &&
@@ -508,7 +499,6 @@ const getProductById = async (req, res) => {
       product.distance_km = Number((R * c).toFixed(2));
     }
 
-    // Get all photos for product
     const [images] = await db.query(
       "SELECT image_id, image_path, is_primary FROM product_images WHERE product_id = ?",
       [id]
@@ -523,7 +513,6 @@ const getProductById = async (req, res) => {
   }
 };
 
-// 4. Update Product
 const updateProduct = async (req, res) => {
   let connection;
   try {
@@ -647,7 +636,6 @@ const updateProduct = async (req, res) => {
       ]
     );
 
-    // If quantity changed, log into inventory_logs
     if (Math.abs(newQty - prevQty) > 0.0001) {
       await connection.query(
         `INSERT INTO inventory_logs
@@ -715,7 +703,6 @@ const updateProduct = async (req, res) => {
   }
 };
 
-// 5. Toggle or update product status (pause / resume)
 const updateProductStatus = async (req, res) => {
   let connection;
   try {
@@ -776,7 +763,6 @@ const updateProductStatus = async (req, res) => {
   }
 };
 
-// 5b. Quick Stock Update for Gardener
 const updateProductStock = async (req, res) => {
   let connection;
   try {
@@ -832,7 +818,6 @@ const updateProductStock = async (req, res) => {
       [newQty, updatedAvailability, harvestAvail, id]
     );
 
-    // Audit log
     await connection.query(
       `INSERT INTO inventory_logs
        (product_id, gardener_user_id, changed_by_user_id, quantity_before, quantity_after,
@@ -883,7 +868,6 @@ const updateProductStock = async (req, res) => {
   }
 };
 
-// 6. Delete Product
 const deleteProduct = async (req, res) => {
   let connection;
   try {
@@ -931,7 +915,6 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-// 7. Admin: Get all products for moderation
 const getAdminProducts = async (req, res) => {
   try {
     if (req.user.role !== "admin") {

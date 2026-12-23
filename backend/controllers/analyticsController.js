@@ -1,6 +1,5 @@
 const db = require("../config/db");
 
-// Helper to calculate date windows
 function getDateRanges(filter, customStart, customEnd) {
   const now = new Date();
   let currentStart, currentEnd, prevStart, prevEnd;
@@ -86,7 +85,6 @@ function getDateRanges(filter, customStart, customEnd) {
       break;
     }
     default: {
-      // Default to last 30 days
       currentEnd = new Date(now);
       currentStart = new Date(now);
       currentStart.setDate(currentStart.getDate() - 30);
@@ -116,13 +114,11 @@ const getPercentageChange = (curr, prev) => {
   return Number((((c - p) / p) * 100).toFixed(1));
 };
 
-// 1. Overview & KPI Metrics with previous-period comparison
 const getMetrics = async (req, res) => {
   try {
     const { range = "30days", startDate, endDate } = req.query;
     const { currentStart, currentEnd, prevStart, prevEnd } = getDateRanges(range, startDate, endDate);
 
-    // Current period metrics
     const [currOrders] = await db.query(
       `SELECT
          COUNT(*) as total_orders,
@@ -136,7 +132,6 @@ const getMetrics = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // Previous period metrics
     const [prevOrders] = await db.query(
       `SELECT
          COUNT(*) as total_orders,
@@ -149,7 +144,6 @@ const getMetrics = async (req, res) => {
       [prevStart, prevEnd]
     );
 
-    // Registrations
     const [currUsers] = await db.query(
       `SELECT
          COUNT(*) as total_registrations,
@@ -167,7 +161,6 @@ const getMetrics = async (req, res) => {
       [prevStart, prevEnd]
     );
 
-    // Negotiations
     const [negotiations] = await db.query(
       `SELECT
          COUNT(*) as total_negotiations,
@@ -179,7 +172,6 @@ const getMetrics = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // Active complaints / disputes
     const [complaints] = await db.query(
       `SELECT
          COUNT(*) as total_complaints,
@@ -189,7 +181,6 @@ const getMetrics = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // Active buyers & gardeners in current period
     const [activeUsers] = await db.query(
       `SELECT
          COUNT(DISTINCT buyer_user_id) as active_buyers,
@@ -199,7 +190,6 @@ const getMetrics = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // New products listed
     const [productsCount] = await db.query(
       `SELECT COUNT(*) as new_products FROM products WHERE created_at BETWEEN ? AND ?`,
       [currentStart, currentEnd]
@@ -281,13 +271,11 @@ const getMetrics = async (req, res) => {
   }
 };
 
-// 2. Interactive Charts Data (10 distinct real datasets)
 const getChartsData = async (req, res) => {
   try {
     const { range = "30days", startDate, endDate } = req.query;
     const { currentStart, currentEnd } = getDateRanges(range, startDate, endDate);
 
-    // 1. Revenue & Sales Over Time (Daily / Monthly buckets)
     const [revenueTimeline] = await db.query(
       `SELECT
          DATE(created_at) as date,
@@ -301,7 +289,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 2. Order Status Breakdown (Doughnut chart)
     const [statusBreakdown] = await db.query(
       `SELECT order_status as status, COUNT(*) as count
        FROM orders
@@ -310,7 +297,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 3. User Registration Growth over time
     const [registrationTrend] = await db.query(
       `SELECT
          DATE(created_at) as date,
@@ -323,7 +309,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 4. Top Selling Produce Items
     const [topProducts] = await db.query(
       `SELECT
          oi.product_name_snapshot as product_name,
@@ -355,7 +340,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 5. Top Performing Gardeners
     const [topGardeners] = await db.query(
       `SELECT
          u.user_id,
@@ -388,7 +372,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 6. Category Performance
     const [categoryPerformance] = await db.query(
       `SELECT
          p.category,
@@ -403,7 +386,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 7. Neighborhood Sales Comparison (Rooftop Locations)
     const [neighborhoodSales] = await db.query(
       `SELECT
          COALESCE(gp.general_area, 'Hyperlocal Urban') as neighborhood,
@@ -418,7 +400,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 8. Negotiation Funnel & Status Comparison
     const [negotiationFunnel] = await db.query(
       `SELECT
          status,
@@ -430,7 +411,6 @@ const getChartsData = async (req, res) => {
       [currentStart, currentEnd]
     );
 
-    // 9. Monthly Sales Comparison (Current Year by Month)
     const [monthlyComparison] = await db.query(
       `SELECT
          DATE_FORMAT(created_at, '%b %Y') as month_label,
@@ -444,7 +424,6 @@ const getChartsData = async (req, res) => {
        ORDER BY YEAR(created_at) ASC, MONTH(created_at) ASC`
     );
 
-    // 10. Delivery Type Breakdown (Home Delivery vs Self Pickup)
     const [deliveryBreakdown] = await db.query(
       `SELECT
          COALESCE(delivery_type, 'pickup') as type,
@@ -479,7 +458,6 @@ const getChartsData = async (req, res) => {
   }
 };
 
-// 3. Export Analytics Report as CSV
 const exportCSV = async (req, res) => {
   try {
     const { range = "30days", startDate, endDate } = req.query;

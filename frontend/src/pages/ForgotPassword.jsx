@@ -6,7 +6,7 @@ import { KeyRound, Mail, Lock, CheckCircle, ArrowLeft, ShieldCheck } from "lucid
 export default function ForgotPassword() {
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(1); // 1: Enter email, 2: Enter token & new password
+  const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -19,7 +19,6 @@ export default function ForgotPassword() {
 
   const ALLOWED_DOMAINS = ["@gmail.com", "@yahoo.com", "@hotmail.com", "@outlook.com", "@agrilink.test"];
 
-  // Step 1: Request reset token
   const handleRequestToken = async (e) => {
     e.preventDefault();
     setError("");
@@ -51,7 +50,6 @@ export default function ForgotPassword() {
     }
   };
 
-  // Step 2: Reset password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError("");
